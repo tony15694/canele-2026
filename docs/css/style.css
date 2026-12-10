@@ -256,3 +256,4 @@ mark { background: #fff1a8; color: inherit; border-radius: 3px; padding: 0 1px; 
 .lb-stage img { transition: transform .05s; transform-origin: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .lb-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #ffffffdd; color: var(--red-d); font-size: 1.1rem; z-index: 2; }
 .lightbox { touch-action: none; }
+.test-tag { position: fixed; left: 8px; bottom: 8px; z-index: 80; background: #333c; color: #fff; font-size: .72rem; padding: 4px 8px; border-radius: 8px; pointer-events: none; }

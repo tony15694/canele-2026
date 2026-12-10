@@ -73,6 +73,7 @@
       h += `<div class="card"><h3>密令卡密碼</h3><label class="field">12/19「登機密令」</label><input type="text" data-code="2-1" value="${esc(S.codes['2-1'] || '')}" placeholder="還沒設定（目前是 0000）">
         <label class="field">12/25「最後密令」</label><input type="text" data-code="8-1" value="${esc(S.codes['8-1'] || '')}" placeholder="還沒設定（目前是 0000）"><button class="btn small" id="saveCodes">存密碼</button></div>
         <div class="card"><h3>4 週年影片連結</h3><p class="muted small">在 Google Drive 對影片按「共用」→「知道連結的人都能查看」，把連結貼在這裡。只有最終關解鎖後她才看得到。</p><input type="text" id="video" value="${esc(S.video || '')}"><button class="btn small" id="saveVideo">存連結</button></div>`;
+      h += `<div class="card"><h3>測試完清空</h3><p class="muted small">把關卡進度、照片紀錄、真心話、求救紀錄、評分全部清掉，回到還沒開始的樣子。密令卡密碼和影片連結會保留。Drive 裡測試上傳的照片要自己去資料夾刪。</p><button class="btn small ghost" id="wipe">清空測試資料</button></div>`;
     }
     $.innerHTML = h;
     bind();
@@ -85,6 +86,13 @@
     $.querySelectorAll('[data-no-ootd]').forEach((b) => b.onclick = () => reason(async (t) => { await call('rejectOotd', { day: b.dataset.noOotd, reason: t }); render(); }));
     $.querySelectorAll('[data-ok]').forEach((b) => b.onclick = async () => { await call('approve', { id: b.dataset.ok }); toast('已通過'); render(); });
     $.querySelectorAll('[data-no]').forEach((b) => b.onclick = () => reason(async (t) => { await call('reject', { id: b.dataset.no, reason: t }); render(); }));
+    const w = document.getElementById('wipe'); if (w) w.onclick = () => confirmBox('確定要清空所有進度嗎？清掉就回不來了。', async () => {
+      const codes = Object.assign({}, S.codes), video = S.video;
+      await call('reset');
+      for (const id of Object.keys(codes)) await call('setCode', { id, value: codes[id] });
+      if (video) await call('setText', { key: 'video', value: video });
+      toast('已清空，回到還沒開始的樣子'); render();
+    });
     const f = document.getElementById('final'); if (f) f.onclick = () => confirmBox('確定要解鎖 12/25 最終關嗎？她馬上就能玩，影片也會出現。', async () => { await call('unlockFinal'); toast('最終關已解鎖'); render(); });
     $.querySelectorAll('[data-save]').forEach((b) => b.onclick = async () => {
       const q = b.dataset.save;

@@ -1,0 +1,123 @@
+// 師傅後台（Tony 用）
+(function () {
+  if (!window.LEVELS) { if (window.__BADKEY) localStorage.removeItem('canele-admin-key'); if (window.__showGate) window.__showGate(!!window.__BADKEY); return; }
+  const DAYS = window.DAYS, LEVELS = window.LEVELS, SENT = [...window.SENTENCE];
+  const $ = document.getElementById('app');
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let S = null, tab = 'todo';
+  const toast = (t) => { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2000); };
+  const call = async (a, p) => { S = await API.call(a, Object.assign({ admin: true }, p)); return S; };
+  const title = (id) => { const [d, i] = id.split('-').map(Number); return `${DAYS[d - 1].date.slice(5).replace('-', '/')} 第 ${i} 關「${LEVELS[d - 1][i - 1].title}」`; };
+
+  // 顯示上傳的檔案和文字
+  function showData(data) {
+    if (!data) return '';
+    let h = '';
+    for (const [k, v] of Object.entries(data)) {
+      if (Array.isArray(v)) h += `<div class="uploads">${v.filter(Boolean).map((f) => f.url
+        ? (f.type || '').startsWith('video') ? `<a class="up filled" href="${esc(f.url)}" target="_blank" rel="noopener">🎬 打開影片</a>` : `<a class="up filled" href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.thumb || f.url)}"></a>`
+        : f.data ? `<div class="up filled"><img src="${esc(f.data)}"></div>` : `<div class="up filled">🎬 ${esc(f.name)}</div>`).join('')}</div>`;
+      else if (k.startsWith('rating')) h += `<p>評分：${'★'.repeat(v)}${'☆'.repeat(5 - v)}</p>`;
+      else if (typeof v !== 'object') h += `<p><b>${esc(LABELS[k] || k)}</b>：${esc(v)}</p>`;
+    }
+    return h;
+  }
+  const LABELS = window.ADMIN_LABELS || {};
+
+  function render() {
+    const pend = [];
+    Object.entries(S.days).forEach(([d, x]) => x.ootd === 'pending' && pend.push({ kind: 'ootd', d, x }));
+    Object.entries(S.levels).forEach(([id, x]) => x.status === 'pending' && pend.push({ kind: 'lv', id, x }));
+    const tabs = [['todo', `待確認${pend.length ? `（${pend.length}）` : ''}`], ['progress', '進度'], ['truth', '真心話'], ['coupons', '券夾'], ['settings', '設定']];
+    let h = `<div class="top"><div class="avatar">${ART.C.tony()}</div><div><div class="codename">師傅後台</div><h1>可麗露之國</h1></div></div>
+      <div class="days">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}<button id="refresh">重新整理</button></div>`;
+    if (tab === 'todo') {
+      if (!pend.length) h += `<div class="card center muted">目前沒有要確認的東西。</div>`;
+      pend.forEach((p) => {
+        if (p.kind === 'ootd') h += `<div class="card"><h3>${DAYS[p.d - 1].date.slice(5).replace('-', '/')} 今日 OOTD</h3>${showData({ f: [p.x.photo] })}
+          <button class="btn green" data-ok-ootd="${p.d}">兩人都有入鏡，開啟第 1 關</button><button class="btn ghost" data-no-ootd="${p.d}">退回</button></div>`;
+        else h += `<div class="card"><h3>${esc(title(p.id))}</h3>${p.x.data && Object.keys(p.x.data).length ? showData(p.x.data) : '<p class="muted">她按下了「找到了」。確認她真的找到禮物後再按通過。</p>'}
+          <button class="btn green" data-ok="${p.id}">通過</button><button class="btn ghost" data-no="${p.id}">退回</button></div>`;
+      });
+    }
+    if (tab === 'progress') {
+      h += `<div class="card ${S.finalUnlocked ? 'green' : 'red'}"><h3>12/25 最終關</h3>${S.finalUnlocked ? '<p>已解鎖。</p>' : '<p>兩人分開、各自回到家後再按。</p><button class="btn" id="final">解鎖最終關</button>'}</div>`;
+      DAYS.forEach((day, d) => {
+        const ds = S.days[d + 1] || {};
+        h += `<div class="card"><h3>${day.date.slice(5).replace('-', '/')} ${esc(day.title)}</h3>
+          <div class="lv ${ds.ootd === 'ok' ? 'done' : ''}"><div class="num">${ds.ootd === 'ok' ? '✓' : '✿'}</div><div><div class="t">OOTD</div><div class="s">${{ ok: '已開啟', pending: '待確認', back: '已退回' }[ds.ootd] || '還沒上傳'}</div></div>
+          ${ds.ootd !== 'ok' ? `<button class="btn small" data-ok-ootd="${d + 1}">直接開啟</button>` : ''}</div>`;
+        LEVELS[d].forEach((L, i) => {
+          const id = `${d + 1}-${i + 1}`, x = S.levels[id] || {};
+          h += `<div class="lv ${x.status === 'done' ? 'done' : ''}"><div class="num">${x.status === 'done' ? '✓' : i + 1}</div><div style="flex:1"><div class="t">${esc(L.title)}　<span class="muted small">暗號「${SENT[LEVELS.slice(0, d).reduce((n, l) => n + l.length, 0) + i]}」</span></div>
+            <div class="s">${{ done: '完成', pending: '待確認', back: '已退回：' + esc(x.reason || '') }[x.status] || '還沒做'}</div>${x.data ? `<details><summary class="small">看她的回答</summary>${showData(x.data)}</details>` : ''}</div>
+            ${x.status !== 'done' ? `<button class="btn small" data-ok="${id}">放行</button>` : ''}</div>`;
+        });
+        h += `</div>`;
+      });
+      if (S.rating) h += `<div class="card green"><h3>她的評分</h3><p>${S.rating.score} 顆可麗露</p><p class="pre">${esc(S.rating.msg)}</p></div>`;
+    }
+    if (tab === 'truth') {
+      const qs = window.TRUTH_QUESTIONS.concat(S.truth.extra || []);
+      h += `<p class="muted">你們兩個都要回答：在「我的回答」寫你自己的答案。她看得到你的回答，你也看得到她的，不用另外回覆。</p>`;
+      qs.forEach((q, k) => {
+        const a = S.truth.answers['q' + k] || {};
+        h += `<div class="card"><b>${k + 1}. ${esc(q)}</b><p class="small"><b>Ariel：</b>${esc(a.ariel || '（還沒寫）')}</p>
+          <label class="field small">我的回答</label><textarea data-tony="q${k}">${esc(a.tony || '')}</textarea><button class="btn small" data-save="q${k}">存起來</button></div>`;
+      });
+    }
+    if (tab === 'coupons') {
+      h += `<div class="card"><h3>她付給你的券</h3>${S.helps.length ? S.helps.map((x) => `<p>${esc(title(x.level))}：${x.coupon ? '🎟️ ' + esc((window.COUPONS.find((c) => c.id === x.coupon) || {}).name) : '當天免費求救'}<br><span class="muted small">${new Date(x.at).toLocaleString('zh-TW')}</span></p>`).join('') : '<p class="muted">還沒有求救紀錄。</p>'}</div>`;
+    }
+    if (tab === 'settings') {
+      h += `<div class="card"><h3>密令卡密碼</h3><label class="field">12/19「登機密令」</label><input type="text" data-code="2-1" value="${esc(S.codes['2-1'] || '')}" placeholder="還沒設定（目前是 0000）">
+        <label class="field">12/25「最後密令」</label><input type="text" data-code="8-1" value="${esc(S.codes['8-1'] || '')}" placeholder="還沒設定（目前是 0000）"><button class="btn small" id="saveCodes">存密碼</button></div>
+        <div class="card"><h3>4 週年影片連結</h3><p class="muted small">在 Google Drive 對影片按「共用」→「知道連結的人都能查看」，把連結貼在這裡。只有最終關解鎖後她才看得到。</p><input type="text" id="video" value="${esc(S.video || '')}"><button class="btn small" id="saveVideo">存連結</button></div>`;
+    }
+    $.innerHTML = h;
+    bind();
+  }
+
+  function bind() {
+    $.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
+    const r = document.getElementById('refresh'); if (r) r.onclick = load;
+    $.querySelectorAll('[data-ok-ootd]').forEach((b) => b.onclick = async () => { await call('approveOotd', { day: b.dataset.okOotd }); toast('已開啟今天的第 1 關'); render(); });
+    $.querySelectorAll('[data-no-ootd]').forEach((b) => b.onclick = () => reason(async (t) => { await call('rejectOotd', { day: b.dataset.noOotd, reason: t }); render(); }));
+    $.querySelectorAll('[data-ok]').forEach((b) => b.onclick = async () => { await call('approve', { id: b.dataset.ok }); toast('已通過'); render(); });
+    $.querySelectorAll('[data-no]').forEach((b) => b.onclick = () => reason(async (t) => { await call('reject', { id: b.dataset.no, reason: t }); render(); }));
+    const f = document.getElementById('final'); if (f) f.onclick = () => confirmBox('確定要解鎖 12/25 最終關嗎？她馬上就能玩，影片也會出現。', async () => { await call('unlockFinal'); toast('最終關已解鎖'); render(); });
+    $.querySelectorAll('[data-save]').forEach((b) => b.onclick = async () => {
+      const q = b.dataset.save;
+      await call('truth', { qid: q, who: 'tony', text: $.querySelector(`[data-tony="${q}"]`).value }); toast('存好了');
+    });
+    const sc = document.getElementById('saveCodes'); if (sc) sc.onclick = async () => { for (const el of $.querySelectorAll('[data-code]')) await call('setCode', { id: el.dataset.code, value: el.value.trim() }); toast('密碼存好了'); };
+    const sl = document.getElementById('saveLetter'); if (sl) sl.onclick = async () => { await call('setText', { key: 'letter', value: document.getElementById('letter').value }); toast('生日信存好了'); };
+    const sv = document.getElementById('saveVideo'); if (sv) sv.onclick = async () => { await call('setText', { key: 'video', value: document.getElementById('video').value.trim() }); toast('連結存好了'); };
+  }
+  function reason(cb) {
+    const el = document.createElement('div'); el.className = 'overlay';
+    el.innerHTML = `<div class="card"><h3>退回的理由（她會看到）</h3><input type="text" id="r" placeholder="例如：阿寶沒有入鏡喔"><button class="btn" id="ok">退回</button><button class="btn ghost" id="x">取消</button></div>`;
+    document.body.appendChild(el);
+    el.querySelector('#ok').onclick = () => { const t = el.querySelector('#r').value.trim() || '再拍一次'; el.remove(); cb(t); };
+    el.querySelector('#x').onclick = () => el.remove();
+  }
+  function confirmBox(text, cb) {
+    const el = document.createElement('div'); el.className = 'overlay';
+    el.innerHTML = `<div class="card"><p>${esc(text)}</p><button class="btn" id="ok">確定</button><button class="btn ghost" id="x">取消</button></div>`;
+    document.body.appendChild(el);
+    el.querySelector('#ok').onclick = () => { el.remove(); cb(); };
+    el.querySelector('#x').onclick = () => el.remove();
+  }
+  async function load() {
+    if (!API.preview && !localStorage.getItem('canele-admin-key')) {
+      $.innerHTML = `<div class="card"><h3>師傅後台</h3><label class="field">後台密碼</label><input type="text" id="k"><button class="btn" id="ok">進入</button></div>`;
+      document.getElementById('ok').onclick = () => { localStorage.setItem('canele-admin-key', document.getElementById('k').value.trim()); load(); };
+      return;
+    }
+    try { S = await API.call('state', { admin: true }); render(); }
+    catch (e) { if (/密碼/.test(e.message)) localStorage.removeItem('canele-admin-key'); $.innerHTML = `<div class="card">連不上後台：${esc(e.message)}<button class="btn" onclick="location.reload()">再試一次</button></div>`; }
+  }
+  load();
+  if (API.preview) { const bar = document.createElement('div'); bar.className = 'devbar'; bar.innerHTML = '<div class="in">預覽：這是師傅後台。<a href="index.html" style="color:#fff">← 回到 Ariel 的畫面</a></div>'; document.body.appendChild(bar); }
+  if (!API.preview) setInterval(() => { if (!document.querySelector('.overlay') && tab === 'todo' && !document.activeElement.matches('input,textarea')) load(); }, 20000);
+})();

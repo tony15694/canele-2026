@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e88c8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>師傅後台</title>
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script>
+// 有些瀏覽器（例如預覽框）不允許 localStorage，就改存在記憶體
+(function(){try{localStorage.setItem('_t','1');localStorage.removeItem('_t');}catch(e){var m={};Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]}}});}})();
+</script>
+<script src="js/config.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/art.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

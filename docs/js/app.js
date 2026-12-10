@@ -1085,7 +1085,8 @@
     try { S = await API.call('state'); } catch (e) { $app.innerHTML = '<div class="card">連不上可麗露之國，請重新整理，或跟阿寶口頭求救。</div>'; return; }
     if (API.preview && !mem.fakeDate) { mem.fakeDate = DAYS[0].date; saveMem(); }
     const tq = new URLSearchParams(location.search).get('test'); // 師傅測試用：網址加 ?test=2026-12-19 假裝是那天；?test=off 關掉
-    if (tq) { if (/^2026-12-\d\d$/.test(tq)) mem.fakeDate = tq; else delete mem.fakeDate; saveMem(); }
+    if (tq === 'reset') { Object.keys(mem).forEach((k) => delete mem[k]); saveMem(); } // 清掉這支手機記得的東西（看過故事、計時、拼圖草稿…）
+    else if (tq) { if (/^2026-12-\d\d$/.test(tq)) mem.fakeDate = tq; else delete mem.fakeDate; saveMem(); }
     if (!API.preview && mem.fakeDate) { const t = document.createElement('div'); t.className = 'test-tag'; t.textContent = `測試模式：${mem.fakeDate.slice(5).replace('-', '/')}`; document.body.appendChild(t); }
     render();
     if (!API.preview) setInterval(async () => { if (document.querySelector('.overlay') || view.name === 'level') return; S = await API.call('state'); if (view.name === 'home') renderHome(); }, 30000);

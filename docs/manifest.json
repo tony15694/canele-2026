@@ -1,6 +1,6 @@
 {
-  "name": "可麗露之國",
-  "short_name": "可麗露之國",
+  "name": "拯救可麗露之國",
+  "short_name": "拯救可麗露之國",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#fff8f3",

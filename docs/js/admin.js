@@ -59,11 +59,11 @@
     }
     if (tab === 'truth') {
       const qs = window.TRUTH_QUESTIONS.concat(S.truth.extra || []);
-      h += `<p class="muted">你們兩個都要回答：在「我的回答」寫你自己的答案。雙方的答案 12/26 才會同時公開，之後她看得到你的、你也看得到她的。</p>`;
-      const open = (JSON.parse(localStorage.getItem('canele-local') || '{}').fakeDate || new Date().toLocaleDateString('sv')) >= (window.TRUTH_REVEAL || '2026-12-26');
+      h += `<p class="muted">你們兩個都要回答：在「我的回答」寫你自己的答案。雙方的答案 1/2 才會同時公開，之後她看得到你的、你也看得到她的。</p>`;
+      const open = (JSON.parse(localStorage.getItem('canele-local') || '{}').fakeDate || new Date().toLocaleDateString('sv')) >= (window.TRUTH_REVEAL || '2027-01-02');
       qs.forEach((q, k) => {
         const a = S.truth.answers['q' + k] || {};
-        h += `<div class="card"><b>${k + 1}. ${esc(q)}</b><p class="small"><b>Ariel：</b>${open ? esc(a.ariel || '（還沒寫）') : `<span class="muted">${a.ariel ? '🔒 她寫好了' : '（還沒寫）'}，12/26 才會公開</span>`}</p>
+        h += `<div class="card"><b>${k + 1}. ${esc(q)}</b><p class="small"><b>Ariel：</b>${open ? esc(a.ariel || '（還沒寫）') : `<span class="muted">${a.ariel ? '🔒 她寫好了' : '（還沒寫）'}，1/2 才會公開</span>`}</p>
           <label class="field small">我的回答</label><textarea data-tony="q${k}">${esc(a.tony || '')}</textarea><button class="btn small" data-save="q${k}">存起來</button></div>`;
       });
     }

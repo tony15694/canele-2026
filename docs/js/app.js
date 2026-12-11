@@ -572,15 +572,15 @@
     let r = mem[k] || { lo: s.min, hi: s.max, n: 0 };
     if (helpsFor(ctx.id).length && (r.lo < 1200 || r.hi > 1250)) r = { lo: Math.max(r.lo, 1200), hi: Math.min(r.hi, 1250), n: r.n };
     const draw = (msg) => {
-      el.innerHTML = `<div class="timer">${r.lo} ～ ${r.hi}</div><p class="center muted">已經猜了 ${r.n} 次${msg ? '　' + msg : ''}</p>
+      el.innerHTML = `<div class="timer">${r.lo} ～ ${r.hi}</div>${msg ? `<p class="center"><b>${msg}</b></p>` : ''}<p class="center muted small">已經猜了 ${r.n} 次</p>
         <input type="number" id="t" inputmode="numeric" placeholder="輸入一個數字"><button class="btn" id="ok">猜！</button>`;
       el.querySelector('#ok').onclick = () => {
         const v = parseInt(el.querySelector('#t').value, 10);
         if (!(v >= r.lo && v <= r.hi)) return toast(`請輸入 ${r.lo} 到 ${r.hi} 之間的數字`);
         r.n++;
         if (v === s.answer) { delete mem[k]; saveMem(); next({ guesses: r.n }); return; }
-        if (v < s.answer) r.lo = v; else r.hi = v;
-        mem[k] = r; saveMem(); draw(v < s.answer ? '太小了！' : '太大了！');
+        if (v < s.answer) r.lo = v + 1; else r.hi = v - 1;
+        mem[k] = r; saveMem(); draw(`${v < s.answer ? '太小了！' : '太大了！'}目前範圍是 ${r.lo} 到 ${r.hi}，繼續猜！`);
       };
     };
     draw();

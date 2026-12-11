@@ -662,8 +662,7 @@
           if (slots.every((k, i) => k === i)) { mem.jigLock = null; saveMem(); return next({ sentence: CH.join('') }); }
           let right = 0;
           slots = slots.map((k, i) => { if (k === i) { locked.add(i); right++; return k; } return null; });
-          mem.jigLock = [...locked]; saveMem();
-          wrong(ctx.d, ctx.i, s);
+          mem.jigLock = [...locked]; saveMem(); // 最終關答錯不用等，直接再排
           return draw(right ? `有 ${right} 個位置排對了，已經幫妳固定住，再試試剩下的！` : '這次沒有排對的位置，再想想看！');
         }
         draw();

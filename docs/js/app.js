@@ -783,12 +783,12 @@
     if (S.rating) return `<h2 class="center">謝謝阿寶的 5 顆可麗露！</h2><div class="cast party talk">${CAST.map((k, j) => `<div data-say="${j}">${C[k]({ mood: 'open' })}</div>`).join('')}</div><p class="center muted small">（點點看甜點們）</p><p class="center pre">${esc(S.rating.msg || '')}</p>${mvpHtml()}<button class="btn green" data-home>回到地圖</button>`;
     return `<div class="hero">${C.tony()}</div><h3 class="center">請替這趟旅程和 NPC Tony 評分。</h3><div class="stars">${[1, 2, 3, 4, 5].map((k) => `<button data-v="${k}">${I.caneleIcon(true)}</button>`).join('')}</div><div id="rt"></div>`;
   }
-  function bindCastSay() {
-    const SAY = window.FINALE_SAY || ['妳好棒！'];
+  function bindCastSay(root, list) {
+    const SAY = list || window.FINALE_SAY || ['妳好棒！'];
     let last = -1;
-    $app.querySelectorAll('.cast.talk [data-say]').forEach((c) => c.onclick = () => {
-      $app.querySelectorAll('.say-bubble').forEach((x) => x.remove());
-      let k; do { k = Math.floor(Math.random() * SAY.length); } while (k === last); last = k;
+    (root || $app).querySelectorAll('.talk [data-say]').forEach((c) => c.onclick = () => {
+      (root || $app).querySelectorAll('.say-bubble').forEach((x) => x.remove());
+      let k; do { k = Math.floor(Math.random() * SAY.length); } while (k === last && SAY.length > 1); last = k;
       const t = document.createElement('div'); t.className = 'say-bubble'; t.textContent = SAY[k];
       c.appendChild(t); c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle');
       setTimeout(() => t.remove(), 2200);
@@ -971,9 +971,10 @@
     } catch (e) { }
   }
   function birthdayPopup() {
-    overlay(`<h1 class="center">Happy Birthday，Ariel！</h1><div class="hero">${C.canele({ hat: 'party', mood: 'open' })}</div>
-      <div class="cast" id="cast">${CAST.map((k) => `<div>${C[k]({ hat: 'party' })}</div>`).join('')}</div><p class="center muted">🔊 請先把手機音量打開，會有額外驚喜喔！</p><button class="btn" id="go">開始</button><button class="btn ghost" id="x">關閉</button>`,
+    overlay(`<h1 class="center">Happy Birthday，Ariel！</h1><div class="talk"><div class="hero" data-say>${C.canele({ hat: 'party2', mood: 'open' })}</div>
+      <div class="cast" id="cast">${CAST.map((k) => `<div data-say>${C[k]({ hat: 'party' })}</div>`).join('')}</div></div><p class="center muted small">（點點看甜點們）</p><p class="center muted">🔊 請先把手機音量打開，會有額外驚喜喔！</p><button class="btn" id="go">開始</button><button class="btn ghost" id="x">關閉</button>`,
       (el, close) => {
+        bindCastSay(el, window.BDAY_SAY);
         el.querySelector('#go').onclick = () => { el.querySelector('.card').classList.add('party'); playBirthday(); if (!S.birthdaySeen) call('birthdaySeen'); };
         el.querySelector('#x').onclick = () => { playBirthday.audio && playBirthday.audio.pause(); if (!S.birthdaySeen) call('birthdaySeen').then(render); close(); };
       });

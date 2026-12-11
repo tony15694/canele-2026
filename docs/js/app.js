@@ -594,13 +594,14 @@
     ok.onclick = () => { if (!share) { mem.myWish = t.value.trim(); saveMem(); } next(share ? { wish: t.value.trim(), shared: true } : { wish: '（只有壽星看得到）', shared: false }); };
   };
   // 真心話題目卡片（關卡裡和「真心話信箱」共用）
+  const truthOpen = () => todayStr() >= (window.TRUTH_REVEAL || '2026-12-26');
   function truthHtml() {
     const qs = window.TRUTH_QUESTIONS.concat(S.truth.extra || []);
     return qs.map((q, k) => {
       const a = S.truth.answers['q' + k] || {};
       return `<div class="card"><b>${k + 1}. ${esc(q)}</b><label class="field small">妳的回答</label><textarea data-q="q${k}">${esc(a.ariel || '')}</textarea>
         <button class="btn small" data-save="q${k}">存起來</button>
-        <p class="small"><b>阿寶的回答：</b>${a.tony ? esc(a.tony) : '<span class="muted">（阿寶還在想）</span>'}</p></div>`;
+        <p class="small"><b>阿寶的回答：</b>${truthOpen() ? (a.tony ? esc(a.tony) : '<span class="muted">（阿寶還在想）</span>') : `<span class="muted">${a.tony ? '🔒 阿寶寫好了' : '（阿寶還在想）'}，12/26 才會公開</span>`}</p></div>`;
     }).join('') + `<div class="card"><label class="field">還有想問的請打上來</label><input type="text" id="nq"><button class="btn small" id="add">新增</button></div>`;
   }
   function bindTruth(root, redraw) {
@@ -615,7 +616,7 @@
   }
   STEP.truth = (el, s, next) => {
     const draw = () => {
-      el.innerHTML = `<p class="muted small">沒有正確答案，也沒有時間限制。寫好按「存起來」，阿寶也會寫下他的答案，你們都看得到彼此的回答。</p>${truthHtml()}
+      el.innerHTML = `<p class="muted small">沒有正確答案，也沒有時間限制。寫好按「存起來」，阿寶也會寫下他的答案。為了不影響旅途的心情，雙方的答案要到 12/26 才會同時公開喔。</p>${truthHtml()}
         <p class="muted small">題目若填寫不完，或需要更多時間填寫，請按「收下」就過關。題目存在「真心話信箱」，旅程結束後也能打開來寫。</p>
         <button class="btn" id="ok">收下</button>`;
       bindTruth(el, draw);
@@ -866,7 +867,7 @@
 
   // ---------- 真心話信箱 ----------
   function renderTruth() {
-    $app.innerHTML = `<button class="btn small ghost" data-back>← 回到地圖</button><h2>真心話信箱</h2><p class="muted">沒有正確答案，也沒有時間限制。寫好按「存起來」，阿寶也會寫下他的答案，你們都看得到彼此的回答。</p>${truthHtml()}`;
+    $app.innerHTML = `<button class="btn small ghost" data-back>← 回到地圖</button><h2>真心話信箱</h2><p class="muted">沒有正確答案，也沒有時間限制。寫好按「存起來」，阿寶也會寫下他的答案。為了不影響旅途的心情，雙方的答案要到 12/26 才會同時公開喔。</p>${truthHtml()}`;
     bindBack(); bindTruth($app, render);
   }
 

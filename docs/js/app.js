@@ -703,7 +703,7 @@
     const steps = [
       () => `<h2 class="center">今天的${day.ing}碎片全部到齊！</h2>${pieces(day.ingKey, n, n, 34, 'big')}<p class="center muted">${n} 片碎片</p><button class="btn" id="nx">合成！</button>`,
       () => `<div class="hero pop glow" style="width:150px;height:150px">${I[day.ingKey]()}</div><h2 class="center">獲得完整的「${day.ing}」！</h2><p class="center">用它跟可麗露師傅換一份禮物吧。</p><button class="btn" id="nx">兌換禮物</button>`,
-      () => `<h3>禮物的意義</h3>${npc(`<span class="read" data-text="${esc(day.meaning)}"></span>`)}<button class="btn" id="nx">打開禮物</button>`,
+      () => `<h3>禮物的意義</h3>${npc(`<span class="read" data-text="${esc(day.meaning)}"></span>`)}${day.photo ? `<img class="gift-photo" src="${esc(day.photo)}" alt="">` : ''}<button class="btn" id="nx">打開禮物</button>`,
       () => `<div class="hero pop" style="width:170px;height:170px">${G[day.giftArt] ? G[day.giftArt]() : '🎁'}</div><h2 class="center">${esc(day.gift)}</h2><div class="cast party">${CAST.map((k) => `<div>${C[k]({ hat: d === 5 ? 'party' : undefined })}</div>`).join('')}</div><button class="btn" id="nx">明天的任務是…</button>`,
       () => { (mem.wrapSeen = mem.wrapSeen || {})[d] = 1; saveMem(); return tomorrowHtml(d) + `<p class="center muted small">之後可以在首頁點「明日預告」重看這一頁。</p><button class="btn green" id="nx">回到地圖</button>`; }
     ];
@@ -733,7 +733,7 @@
       () => `<div class="hero pop" style="width:200px;height:200px">${I.bigCanele()}</div><h2 class="center">新的可麗露誕生了！</h2>
         <div class="cast party talk">${CAST.map((k, j) => `<div data-say="${j}">${C[k]({ mood: 'open' })}</div>`).join('')}</div><p class="center muted small">（點點看甜點們）</p>
         <p class="center">螞蟻軍團被趕跑了，可麗露之國重現光彩！</p><button class="btn" id="nx">用大可麗露兌換禮物</button>`,
-      () => `<h3>禮物的意義</h3>${npc(`<span class="read" data-text="${esc(day.meaning)}"></span>`)}<button class="btn" id="nx">打開禮物</button>`,
+      () => `<h3>禮物的意義</h3>${npc(`<span class="read" data-text="${esc(day.meaning)}"></span>`)}${day.photo ? `<img class="gift-photo" src="${esc(day.photo)}" alt="">` : ''}<button class="btn" id="nx">打開禮物</button>`,
       () => `<div class="hero pop" style="width:170px;height:170px">${G.video()}</div><h2 class="center">${esc(day.gift)}</h2>${video ? `<a class="btn" href="${esc(video)}" target="_blank" rel="noopener">▶ 播放影片</a>` : '<p class="center muted">（影片準備中）</p>'}<button class="btn ghost" id="nx">看完了，繼續</button>`,
       () => ratingHTML()
     ];
@@ -880,7 +880,7 @@
       <div class="card"><div class="muted small center">${day.date.slice(5).replace('-', '/')} · 用「${day.ing}」換到的禮物</div>
         <div class="hero" style="width:170px;height:170px">${G[day.giftArt] ? G[day.giftArt]() : '🎁'}</div>
         <h2 class="center">${esc(day.gift)}</h2>
-        <h3>禮物的意義</h3>${npc(`<span class="read" data-text="${esc(day.meaning)}"></span>`)}</div>`;
+        <h3>禮物的意義</h3>${npc(`<span class="read" data-text="${esc(day.meaning)}"></span>`)}${day.photo ? `<img class="gift-photo" src="${esc(day.photo)}" alt="">` : ''}</div>`;
     bindBack();
   }
 

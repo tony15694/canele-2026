@@ -897,13 +897,13 @@
       const cards = days.map(({ day, d }) => {
         const md = day.date.slice(5).replace('-', '/');
         if (!canSee(d)) return q ? '' : `<div class="card trip locked"><div class="trip-h"><b>${md}</b><span class="muted small">第 ${d + 1} 天</span></div><p class="muted small center">🔒 這天的行程還沒解鎖，前一天就會打開喔。</p></div>`;
-        const hay = (x) => (x.x + ' ' + x.t + ' ' + day.area + ' ' + day.hotel + ' ' + md).toLowerCase();
+        const hay = (x) => (x.x + ' ' + (x.n || '') + ' ' + x.t + ' ' + day.area + ' ' + day.hotel + ' ' + md).toLowerCase();
         const items = day.items.filter((x) => !q || hay(x).includes(q.toLowerCase()));
         if (q && !items.length) return '';
         found += items.length;
         return `<div class="card trip ${d === t ? 'today' : ''}"><div class="trip-h"><b>${md}</b><span>${mark(day.area)}</span>${d === t ? '<span class="tag">今天</span>' : ''}</div>
           <div class="small muted">🏨 ${mark(day.hotel)}</div>
-          <ul class="tl">${items.map((x) => `<li><span class="tm">${x.t || ''}</span><span class="ic">${KIND[x.k] || '•'}</span><span class="tx">${mark(x.x)}${x.m ? ` <a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.m)}" target="_blank" rel="noopener">📍地圖</a>` : ''}</span></li>`).join('')}</ul></div>`;
+          <ul class="tl">${items.map((x) => `<li><span class="tm">${x.t || ''}</span><span class="ic">${KIND[x.k] || '•'}</span><span class="tx">${mark(x.x)}${x.m ? ` <a class="map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.m)}" target="_blank" rel="noopener">📍地圖</a>` : ''}${x.n ? `<span class="tn">${mark(x.n)}</span>` : ''}</span></li>`).join('')}</ul></div>`;
       }).join('');
       $app.querySelector('#trip').innerHTML = (q ? `<p class="muted small center">找到 ${found} 筆和「${esc(q)}」有關的行程</p>` : '') + (cards || `<div class="card center muted">找不到「${esc(q)}」，換個關鍵字試試看（例如：新幹線、晚餐、溫泉、熊本）。</div>`);
       $app.querySelectorAll('[data-pick]').forEach((b) => b.classList.toggle('on', String(pick) === b.dataset.pick || (pick == null && b.dataset.pick === 'all')));

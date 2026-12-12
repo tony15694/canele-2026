@@ -263,3 +263,4 @@ mark { background: #fff1a8; color: inherit; border-radius: 3px; padding: 0 1px; 
 .talk > .cast > div:nth-child(3n+1) .say-bubble::after { left: 36px; }
 .talk > .cast > div:nth-child(3n) .say-bubble { left: auto; right: 0; transform: none; }
 .talk > .cast > div:nth-child(3n) .say-bubble::after { left: auto; right: 30px; transform: none; }
+.tl .tn { display: block; font-size: .78rem; color: var(--muted, #9a8478); line-height: 1.45; margin-top: 2px; }

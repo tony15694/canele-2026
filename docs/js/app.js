@@ -221,7 +221,7 @@
         <p class="small muted center">${DAYS.map((x) => x.ing).join('、')}</p>`)}`,
       `${sec('成長機制', `<ul><li>每完成 1 關，就得到當天材料的 1 片碎片和 1 個暗號。</li><li>當天碎片全部集滿，就能合成一份完整的材料。</li><li>8 種材料全部到齊，就能做出新的可麗露，拯救可麗露之國。</li></ul><button class="btn small ghost" data-link="bag">🎒 看我的收藏 ›</button>`, I.vanilla())}`,
       `${sec('任務關卡', `<p>任務從 12/18 到 12/25，<br>一共 8 天、35 關。</p><ul>
-        <li>每天第一件事是「${esc(OT())}」：兩個阿寶一起入鏡拍穿搭、互相親吻一次，師傅確認後才會開啟當天第 1 關。</li>
+        <li>每天第一件事是「${esc(OT())}」：兩個阿寶一起入鏡拍穿搭、噴上屬於你／妳的香水、互相親吻一次，師傅確認後才會開啟當天第 1 關。</li>
         <li>完成一關，下一關就會自動打開。</li>
         
         <li>拍照、上傳的關卡要等師傅確認；被退回的話，照師傅的理由再試一次。</li></ul>`, C.tony())}`,
@@ -688,7 +688,7 @@
     return `<h3>明日前情提要</h3><div class="npc"><div class="who">${C.canele({ hat: d >= 6 ? 'santa' : 'party2' })}</div><div class="bubble">${esc(day.teaser)}</div></div>`+`
       ${day.plan ? `<div class="card"><h3>明日行程總覽 ${nx.date.slice(5).replace('-', '/')}</h3>${day.outfit ? `<p class="outfit">👗 明日穿搭：<b>${esc(day.outfit)}</b></p>` : ''}<ul>${day.plan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><h3>明日任務 · ${esc(nx.title)}</h3><div class="muted small">要找回的材料：${nx.ing}（${LEVELS[nd].length} 片碎片）</div>
-        <ul><li>${esc(OT(nd))}：兩人一起入鏡拍穿搭${OOTD_ON(nd) ? '、互相親吻一次' : ''}</li>${LEVELS[nd].map((L, i) => `<li>第 ${i + 1} 關「${esc(L.title)}」${L.start ? `<span class="muted small">　預計 ${L.start} 開始</span>` : ''}</li>`).join('')}</ul>
+        <ul><li>${esc(OT(nd))}：兩人一起入鏡拍穿搭${OOTD_ON(nd) ? '、噴上屬於你／妳的香水、互相親吻一次' : ''}</li>${LEVELS[nd].map((L, i) => `<li>第 ${i + 1} 關「${esc(L.title)}」${L.start ? `<span class="muted small">　預計 ${L.start} 開始</span>` : ''}</li>`).join('')}</ul>
         <div class="muted small">任務細節到時候才會揭曉喔。</div></div>`;
   }
   function renderTomorrow(d) {

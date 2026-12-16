@@ -260,7 +260,7 @@
     if (ds.ootd === 'pending') {
       html += npc('師傅確認中…確認後，今天的第一份密令就會送到。');
     } else {
-      html += npc(`${esc(DAYS[d].ootdText || '早安，阿寶！出發前先回報今天的穿搭。兩個阿寶一起入鏡拍一張，上傳給可麗露師傅檢查。')}${ds.ootd === 'back' ? `\n\n師傅退回了這一份：${esc(ds.reason || '')}。再試一次吧！` : ''}`);
+      html += npc(`${esc(DAYS[d].ootdText || '早安，阿寶！出發前先回報今天的穿搭。兩個阿寶一起入鏡拍一張，上傳給可麗露師傅檢查。')}${window.OOTD_KISS ? '\n\n' + esc(window.OOTD_KISS) : ''}${ds.ootd === 'back' ? `\n\n師傅退回了這一份：${esc(ds.reason || '')}。再試一次吧！` : ''}`);
       html += `<div class="card">${uploader('ootd', ['今天的穿搭照'])}<button class="btn" id="send" disabled>送出</button></div>`;
     }
     $app.innerHTML = html;

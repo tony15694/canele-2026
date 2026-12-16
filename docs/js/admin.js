@@ -89,8 +89,8 @@
       if (S.lineMaster) h += `<div class="card"><p class="muted small">換人當師傅：按下後在群組重新打「師傅報到」。</p><button class="btn small ghost" id="clearMaster">重設師傅</button></div>`;
     }
     if (tab === 'settings') {
-      h += `<div class="card"><h3>密令卡密碼</h3><label class="field">12/19「登機密令」</label><input type="text" data-code="2-1" value="${esc(S.codes['2-1'] || '')}" placeholder="還沒設定（目前是 0000）">
-        <label class="field">12/25「最後密令」</label><input type="text" data-code="8-1" value="${esc(S.codes['8-1'] || '')}" placeholder="還沒設定（目前是 0000）"><button class="btn small" id="saveCodes">存密碼</button></div>
+      h += `<div class="card"><h3>密令卡密碼</h3><p class="muted small">輸入卡片上的 6 位數。</p><label class="field">12/19「登機密令」</label><input type="text" data-code="2-1" value="${esc(S.codes['2-1'] || '')}" placeholder="還沒設定（6 位數）">
+        <label class="field">12/25「最後密令」</label><input type="text" data-code="8-1" value="${esc(S.codes['8-1'] || '')}" placeholder="還沒設定（6 位數）"><button class="btn small" id="saveCodes">存密碼</button></div>
         <div class="card"><h3>4 週年影片連結</h3><p class="muted small">在 Google Drive 對影片按「共用」→「知道連結的人都能查看」，把連結貼在這裡。只有最終關解鎖後她才看得到。</p><input type="text" id="video" value="${esc(S.video || '')}"><button class="btn small" id="saveVideo">存連結</button></div>`;
       h += `<div class="card"><h3>測試完清空</h3><p class="muted small">把關卡進度、照片紀錄、真心話、求救紀錄、評分全部清掉，回到還沒開始的樣子。密令卡密碼和影片連結會保留。Drive 裡測試上傳的照片要自己去資料夾刪。</p><button class="btn small ghost" id="wipe">清空測試資料</button></div>`;
     }

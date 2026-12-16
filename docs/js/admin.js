@@ -72,7 +72,7 @@
     }
     if (tab === 'side') {
       const L = S.side || [];
-      h += `<div class="card"><h3>LINE 支線任務</h3><p class="muted small">在 LINE 群組打「支線任務1」「支線任務2」…，官方帳號就會回覆這裡寫好的內容（回覆不吃免費額度）。只認師傅本人打的字，Ariel 打了不會有反應。<br>任務發出後就算「進行中」，這段時間群組裡傳的照片會自動存到雲端資料夾「可麗露之國 2026／支線任務」，也會記在試算表「紀錄」；做完在群組打「任務完成」或按下面的按鈕。<br>有填答案的支線：她在群組打的字只要「包含」任何一個答案就算答對，官方帳號會回「答對了」並自動結束（空格、全形半形、大小寫都不影響）。平常聊天不會被打擾；只有她用「答：…」開頭又答錯時，才會回「再找找看～」。<br>${S.lineMaster === false ? '⚠️ 還沒認師傅：請你在群組打一次「師傅報到」（要在 Ariel 加入前，或你自己打就好）。' : S.lineMaster ? '✅ 已認得師傅。' : ''}</p></div>`;
+      h += `<div class="card"><h3>LINE 支線任務</h3><p class="muted small">在 LINE 群組打「支線任務1」「支線任務2」…，官方帳號就會回覆這裡寫好的內容（回覆不吃免費額度）。只認師傅本人打的字，Ariel 打了不會有反應。<br>任務發出後就算「進行中」，這段時間群組裡傳的照片會自動存到雲端資料夾「可麗露之國 2026／支線任務」，也會記在試算表「紀錄」；做完在群組打「任務完成」或按下面的按鈕。<br>有填答案的支線：她在群組打的字只要「包含」任何一個答案就算答對，官方帳號會回「✅ 支線任務完成！辛苦了，阿寶～」並自動結束（空格、全形半形、大小寫都不影響）。平常聊天不會被打擾；只有她用「答：…」開頭又答錯時，才會回「再找找看～」。<br>${S.lineMaster === false ? '⚠️ 還沒認師傅：請你在群組打一次「師傅報到」（要在 Ariel 加入前，或你自己打就好）。' : S.lineMaster ? '✅ 已認得師傅。' : ''}</p></div>`;
       L.forEach((q) => { h += `<div class="card"><h3>支線任務${q.n}</h3><textarea data-side="${q.n}" rows="4">${esc(q.text)}</textarea>
         <label class="field">答案（可不填；多個答案用「、」或逗號隔開）</label><input type="text" data-side-ans="${q.n}" value="${esc(q.answers || '')}" placeholder="例如：廟、寺廟">
         ${q.done ? `<p><b>🎉 已答對</b>：「${esc(q.doneBy || '')}」<span class="muted small">　${new Date(q.done).toLocaleString('zh-TW')}</span></p>` : ''}

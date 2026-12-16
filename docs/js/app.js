@@ -167,6 +167,7 @@
     if (todayStr() >= '2026-12-23' && S.birthdaySeen) extras.push(`<button class="btn small ghost" data-go="birthday">再聽一次生日歌</button>`);
     extras.push(`<button class="btn small ghost" data-go="rules">任務規則</button>`);
     extras.push(`<button class="btn small ghost" data-go="story">重看故事</button>`);
+    extras.push(`<button class="btn small ghost" data-go="side">📜 支線任務${(S.sideList || []).length ? `（${(S.sideList || []).filter((q) => q.done).length}）` : ''}</button>`);
     html += `<div class="center">${extras.join('')}</div>`;
     $app.innerHTML = html;
     // 快到最晚完成時間（30 分鐘內）就提醒一次
@@ -228,7 +229,8 @@
       `${sec('獎勵禮物', `<ul><li>每天合成材料後，可以拿材料跟可麗露師傅兌換當天的禮物。</li><li>每天結束時，還會收到明天的前情提要和行程總覽。</li></ul>`, `<div style="font-size:48px;text-align:center">🎁</div>`)}`,
       `${sec('暗號的作用', `<ul><li>每完成一關會取得一個暗號，特定關卡除外，妳總共需要搜集到 35 個暗號。暗號是打散發放的，順序不代表句子裡的位置。地圖上會顯示已經拿到的暗號。</li><li>最後一天，要把全部暗號排成一句話，這是讓可麗露之國重生的最後一把鑰匙。</li></ul><button class="btn small ghost" data-link="bag">🎒 看我收集到的暗號 ›</button>`, `<div class="tile fixed" style="width:56px;height:56px;font-size:1.6rem">？</div>`)}`,
       `${sec('求救機制', `<ul><li>每一關都有「求救」按鈕，按下去會拿到這一關的提示。</li><li>每天第 1 次求救免費。</li><li>${window.HELP_RULE === 'one' ? '當天第 2 次求救，要從 4 張求救券選 1 張付給 NPC Tony，付費求救每天只有 1 次。' : '當天第 2 次起，每次要付 1 張求救券給 NPC Tony，每張券每天只能用 1 次。'}</li><li>求救次數每天都會重置。</li><li>當天求救用完了，或網頁打不開，可以直接跟阿寶口頭求救。</li></ul><button class="btn small ghost" data-link="coupons">🎟️ 看我的求救券 ›</button>`, C.souffle())}`,
-      `${sec('答錯的話', `<ul><li>答錯時，螞蟻軍團會偷吃一口可麗露，要等 30 秒才能再答。</li><li>有計時的關卡，時間到還沒完成，就會自動求救。</li><li>答錯不會扣碎片。</li></ul>`, C.ant())}`
+      `${sec('答錯的話', `<ul><li>答錯時，螞蟻軍團會偷吃一口可麗露，要等 30 秒才能再答。</li><li>有計時的關卡，時間到還沒完成，就會自動求救。</li><li>答錯不會扣碎片。</li></ul>`, C.ant())}`,
+      `${sec('支線任務', `<p>${esc(window.SIDE_RULE || '請留意 LINE 訊息，不定時會有支線任務！')}</p>`, '<div style="font-size:44px;text-align:center">📜</div>')}`
     ];
     let k = view.slide || 0;
     const draw = () => {
@@ -958,6 +960,28 @@
     $app.querySelectorAll('[data-gift]').forEach((c) => c.onclick = () => go({ name: 'gift', d: +c.dataset.gift }));
     $app.querySelectorAll('[data-album]').forEach((b) => b.onclick = () => go({ name: 'album', kind: b.dataset.album }));
   }
+  // ---------- 支線任務（LINE 群組發的）----------
+  function renderSide() {
+    const L = S.sideList || [], done = L.filter((q) => q.done).length;
+    const md = (t) => { const x = new Date(t); return `${String(x.getMonth() + 1).padStart(2, '0')}/${String(x.getDate()).padStart(2, '0')}`; };
+    const thumb = (id) => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w400', view = (id) => 'https://drive.google.com/file/d/' + id + '/view';
+    let html = `<button class="btn small ghost" data-back>← 回到地圖</button><h2>📜 支線任務</h2>
+      <div class="card center"><div class="row center small"><div><b>${done}</b><br>已完成</div><div><b>${L.length}</b><br>已收到</div></div>
+      <p class="muted small">${esc(window.SIDE_RULE || '請留意 LINE 訊息，不定時會有支線任務！')}</p></div>`;
+    if (!L.length) html += `<div class="card center muted">還沒有支線任務，留意 LINE 群組喔！</div>`;
+    L.slice().reverse().forEach((q) => {
+      const ph = q.media.filter((m) => !m.video), vd = q.media.filter((m) => m.video);
+      html += `<div class="card"><div class="muted small">${md(q.sent)} 收到${q.done && q.at ? `　·　${md(q.at)} 完成` : ''}</div>
+        <h3>支線任務${q.n}　${q.done ? '<span class="tag green">✅ 已完成</span>' : '<span class="tag">⏳ 進行中</span>'}</h3>
+        <p class="pre">${esc(q.text)}</p>
+        ${q.imgs.length ? `<div class="muted small">指定模板</div><div class="bag-strip">${q.imgs.map((id) => `<a href="${view(id)}" target="_blank" rel="noopener"><img src="${/^data:/.test(id) ? id : thumb(id)}" loading="lazy" referrerpolicy="no-referrer"></a>`).join('')}</div>` : ''}
+        ${q.done && q.answer ? `<p><b>答案：</b>${esc(q.answer)}${q.said ? `<br><span class="muted small">妳答的是「${esc(q.said)}」</span>` : ''}</p>` : ''}
+        ${ph.length ? `<div class="muted small">📸 照片（${ph.length}）</div><div class="bag-strip">${ph.map((m) => `<a href="${view(m.id)}" target="_blank" rel="noopener"><img src="${thumb(m.id)}" loading="lazy" referrerpolicy="no-referrer"></a>`).join('')}</div>` : ''}
+        ${vd.length ? `<div class="muted small">🎬 動動（${vd.length}）</div><div class="row">${vd.map((m, k) => `<a class="btn small ghost" href="${view(m.id)}" target="_blank" rel="noopener">▶ 影片 ${k + 1}</a>`).join('')}</div>` : ''}
+      </div>`;
+    });
+    $app.innerHTML = html; bindBack();
+  }
   function renderCoupons() {
     const d = Math.max(todayIndex(), 0), today = helpsOn(d), usedToday = today.map((h) => h.coupon).filter(Boolean);
     const count = (id) => S.helps.filter((h) => h.coupon === id).length;
@@ -1017,7 +1041,7 @@
     if (!mem.storySeen && view.name !== 'story') view = { name: 'story' };
     else if (mem.storySeen && !mem.rulesSeen && !['rules', 'bag', 'coupons'].includes(view.name)) view = { name: 'rules' };
     const d = view.d ?? pickDay ?? Math.max(todayIndex(), 0);
-    ({ home: renderHome, story: renderStory, ootd: () => renderOotd(d), level: () => renderLevel(view.d, view.i), wrap: () => renderWrap(d), tomorrow: () => renderTomorrow(d), truth: renderTruth, album: renderAlbum, mvp: renderMvp, coupons: renderCoupons, bag: renderBag, trip: renderTrip, gift: () => renderGift(d), rules: renderRules, birthday: () => { birthdayPopup(); view = { name: 'home' }; renderHome(); } }[view.name] || renderHome)();
+    ({ home: renderHome, story: renderStory, ootd: () => renderOotd(d), level: () => renderLevel(view.d, view.i), wrap: () => renderWrap(d), tomorrow: () => renderTomorrow(d), truth: renderTruth, album: renderAlbum, mvp: renderMvp, coupons: renderCoupons, bag: renderBag, trip: renderTrip, gift: () => renderGift(d), rules: renderRules, side: renderSide, birthday: () => { birthdayPopup(); view = { name: 'home' }; renderHome(); } }[view.name] || renderHome)();
     devbar();
     if (todayStr() >= '2026-12-23' && !S.birthdaySeen && !document.querySelector('.overlay') && mem.storySeen) birthdayPopup();
   }

@@ -55,6 +55,8 @@
       }
       local.save(s);
       if (p.admin) return Object.assign(JSON.parse(JSON.stringify(s)), { side: JSON.parse(localStorage.getItem('canele-side') || '[]'), lineMaster: true, sideOpen: Number(localStorage.getItem('canele-side-open')) || 0 });
+      { const L = JSON.parse(localStorage.getItem('canele-side') || '[]'), open = Number(localStorage.getItem('canele-side-open')) || 0;
+        s.sideList = L.filter((q) => q.sent).map((q) => ({ n: q.n, text: q.text, imgs: q.imgs || [], sent: q.sent, done: q.n !== open, at: q.sent, answer: q.n !== open ? (q.answers || '') : '', said: '', media: [] })); }
       return s;
     }
   };

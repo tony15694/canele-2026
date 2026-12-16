@@ -28,7 +28,7 @@
     const pend = [];
     Object.entries(S.days).forEach(([d, x]) => x.ootd === 'pending' && pend.push({ kind: 'ootd', d, x }));
     Object.entries(S.levels).forEach(([id, x]) => x.status === 'pending' && pend.push({ kind: 'lv', id, x }));
-    const tabs = [['todo', `待確認${pend.length ? `（${pend.length}）` : ''}`], ['progress', '進度'], ['truth', '真心話'], ['coupons', '券夾'], ['settings', '設定']];
+    const tabs = [['todo', `待確認${pend.length ? `（${pend.length}）` : ''}`], ['progress', '進度'], ['truth', '真心話'], ['coupons', '券夾'], ['side', '支線'], ['settings', '設定']];
     let h = `<div class="top"><div class="avatar">${ART.C.tony()}</div><div><div class="codename">師傅後台</div><h1>可麗露之國</h1></div></div>
       <div class="days">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}<button id="refresh">重新整理</button></div>`;
     if (tab === 'todo') {
@@ -70,6 +70,18 @@
     if (tab === 'coupons') {
       h += `<div class="card"><h3>她付給你的券</h3>${S.helps.length ? S.helps.map((x) => `<p>${esc(title(x.level))}：${x.coupon ? '🎟️ ' + esc((window.COUPONS.find((c) => c.id === x.coupon) || {}).name) : '當天免費求救'}<br><span class="muted small">${new Date(x.at).toLocaleString('zh-TW')}</span></p>`).join('') : '<p class="muted">還沒有求救紀錄。</p>'}</div>`;
     }
+    if (tab === 'side') {
+      const L = S.side || [];
+      h += `<div class="card"><h3>LINE 支線任務</h3><p class="muted small">在 LINE 群組打「支線任務1」「支線任務2」…，官方帳號就會回覆這裡寫好的內容（回覆不吃免費額度）。只認師傅本人打的字，Ariel 打了不會有反應。<br>任務發出後就算「進行中」，這段時間群組裡傳的照片會自動存到雲端資料夾「可麗露之國 2026／支線任務」，也會記在試算表「紀錄」；做完在群組打「支線結束」或按下面的按鈕。<br>${S.lineMaster === false ? '⚠️ 還沒認師傅：請你在群組打一次「師傅報到」（要在 Ariel 加入前，或你自己打就好）。' : S.lineMaster ? '✅ 已認得師傅。' : ''}</p></div>`;
+      L.forEach((q) => { h += `<div class="card"><h3>支線任務${q.n}</h3><textarea data-side="${q.n}" rows="4">${esc(q.text)}</textarea>
+        ${S.sideOpen === q.n ? '<p><b>🟢 進行中</b>：她在群組傳的照片會自動存到雲端「支線任務」資料夾。</p><button class="btn small" id="sideClose">結束這個支線</button>' : ''}
+        ${(q.photos || []).length ? `<div class="thumbs">${q.photos.map((ph) => `<a href="https://drive.google.com/file/d/${ph.id}/view" target="_blank"><img src="https://drive.google.com/thumbnail?id=${ph.id}&sz=w300" style="width:30%;border-radius:8px;margin:2px"></a>`).join('')}</div><p class="muted small">收到 ${q.photos.length} 張照片</p>` : ''}
+        <p class="muted small">${q.sent ? '已發出：' + new Date(q.sent).toLocaleString('zh-TW') + (q.how === 'push' ? '（用掉 1 則額度）' : '（回覆，免費）') : '還沒發出'}</p>
+        <button class="btn small" data-side-save="${q.n}">存</button><button class="btn small ghost" data-side-push="${q.n}">現在直接發到群組（用 1 則額度）</button><button class="btn small ghost" data-side-del="${q.n}">刪除</button></div>`; });
+      const next = L.reduce((m, q) => Math.max(m, q.n), 0) + 1;
+      h += `<div class="card"><h3>新增 支線任務${next}</h3><textarea id="sideNew" rows="4" placeholder="例如：找到一間賣烤地瓜的店，兩個阿寶分一顆，拍照上傳到群組！"></textarea><button class="btn" id="sideAdd">新增</button></div>`;
+      if (S.lineMaster) h += `<div class="card"><p class="muted small">換人當師傅：按下後在群組重新打「師傅報到」。</p><button class="btn small ghost" id="clearMaster">重設師傅</button></div>`;
+    }
     if (tab === 'settings') {
       h += `<div class="card"><h3>密令卡密碼</h3><label class="field">12/19「登機密令」</label><input type="text" data-code="2-1" value="${esc(S.codes['2-1'] || '')}" placeholder="還沒設定（目前是 0000）">
         <label class="field">12/25「最後密令」</label><input type="text" data-code="8-1" value="${esc(S.codes['8-1'] || '')}" placeholder="還沒設定（目前是 0000）"><button class="btn small" id="saveCodes">存密碼</button></div>
@@ -99,6 +111,12 @@
       const q = b.dataset.save;
       await call('truth', { qid: q, who: 'tony', text: $.querySelector(`[data-tony="${q}"]`).value }); toast('存好了');
     });
+    const sa = document.getElementById('sideAdd'); if (sa) sa.onclick = async () => { const t = document.getElementById('sideNew').value.trim(); if (!t) return toast('先寫內容'); await call('setSide', { text: t }); toast('新增好了'); render(); };
+    $.querySelectorAll('[data-side-save]').forEach((b) => b.onclick = async () => { await call('setSide', { n: b.dataset.sideSave, text: $.querySelector(`[data-side="${b.dataset.sideSave}"]`).value.trim() }); toast('存好了'); render(); });
+    $.querySelectorAll('[data-side-del]').forEach((b) => b.onclick = () => confirmBox(`確定刪除支線任務${b.dataset.sideDel}？`, async () => { await call('delSide', { n: b.dataset.sideDel }); toast('刪掉了'); render(); }));
+    $.querySelectorAll('[data-side-push]').forEach((b) => b.onclick = () => confirmBox(`現在就把支線任務${b.dataset.sidePush}發到群組嗎？會用掉 1 則免費額度。`, async () => { await call('pushSide', { n: b.dataset.sidePush }); toast('發出去了'); render(); }));
+    const sx = document.getElementById('sideClose'); if (sx) sx.onclick = async () => { await call('closeSide'); toast('支線結束，之後的照片不會再存'); render(); };
+    const cm = document.getElementById('clearMaster'); if (cm) cm.onclick = () => confirmBox('確定重設師傅？之後要在群組重打「師傅報到」。', async () => { await call('clearMaster'); toast('已重設'); render(); });
     const sc = document.getElementById('saveCodes'); if (sc) sc.onclick = async () => { for (const el of $.querySelectorAll('[data-code]')) await call('setCode', { id: el.dataset.code, value: el.value.trim() }); toast('密碼存好了'); };
     const sl = document.getElementById('saveLetter'); if (sl) sl.onclick = async () => { await call('setText', { key: 'letter', value: document.getElementById('letter').value }); toast('生日信存好了'); };
     const sv = document.getElementById('saveVideo'); if (sv) sv.onclick = async () => { await call('setText', { key: 'video', value: document.getElementById('video').value.trim() }); toast('連結存好了'); };

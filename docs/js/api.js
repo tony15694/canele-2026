@@ -45,8 +45,14 @@
         case 'setText': s[p.key] = p.value; break;
         case 'setCode': s.codes[p.id] = p.value; break;
         case 'reset': localStorage.removeItem(KEY); return blank();
+        case 'setSide': { const L = JSON.parse(localStorage.getItem('canele-side') || '[]'); const n = Number(p.n) || (L.reduce((m, q) => Math.max(m, q.n), 0) + 1); const q = L.find((x) => x.n === n); if (q) q.text = p.text; else L.push({ n, text: p.text }); L.sort((a, b) => a.n - b.n); localStorage.setItem('canele-side', JSON.stringify(L)); break; }
+        case 'delSide': localStorage.setItem('canele-side', JSON.stringify(JSON.parse(localStorage.getItem('canele-side') || '[]').filter((x) => x.n !== Number(p.n)))); break;
+        case 'pushSide': { const L = JSON.parse(localStorage.getItem('canele-side') || '[]'); const q = L.find((x) => x.n === Number(p.n)); if (q) { q.sent = now; q.how = 'push'; localStorage.setItem('canele-side-open', q.n); } localStorage.setItem('canele-side', JSON.stringify(L)); break; }
+        case 'clearMaster': break;
+        case 'closeSide': localStorage.removeItem('canele-side-open'); break;
       }
       local.save(s);
+      if (p.admin) return Object.assign(JSON.parse(JSON.stringify(s)), { side: JSON.parse(localStorage.getItem('canele-side') || '[]'), lineMaster: true, sideOpen: Number(localStorage.getItem('canele-side-open')) || 0 });
       return s;
     }
   };

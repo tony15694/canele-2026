@@ -49,6 +49,8 @@
         case 'delSide': localStorage.setItem('canele-side', JSON.stringify(JSON.parse(localStorage.getItem('canele-side') || '[]').filter((x) => x.n !== Number(p.n)))); break;
         case 'pushSide': { const L = JSON.parse(localStorage.getItem('canele-side') || '[]'); const q = L.find((x) => x.n === Number(p.n)); if (q) { q.sent = now; q.how = 'push'; localStorage.setItem('canele-side-open', q.n); } localStorage.setItem('canele-side', JSON.stringify(L)); break; }
         case 'clearMaster': break;
+        case 'sideImgAdd': { const L = JSON.parse(localStorage.getItem('canele-side') || '[]'); const q = L.find((x) => x.n === Number(p.n)); if (q && (q.imgs || []).length < 3) (q.imgs = q.imgs || []).push(p.file.data); localStorage.setItem('canele-side', JSON.stringify(L)); break; }
+        case 'sideImgDel': { const L = JSON.parse(localStorage.getItem('canele-side') || '[]'); const q = L.find((x) => x.n === Number(p.n)); if (q) q.imgs = (q.imgs || []).filter((i) => i !== p.id); localStorage.setItem('canele-side', JSON.stringify(L)); break; }
         case 'closeSide': localStorage.removeItem('canele-side-open'); break;
       }
       local.save(s);

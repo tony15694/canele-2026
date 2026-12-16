@@ -265,3 +265,4 @@ mark { background: #fff1a8; color: inherit; border-radius: 3px; padding: 0 1px; 
 .talk > .cast > div:nth-child(3n) .say-bubble::after { left: auto; right: 30px; transform: none; }
 .tl .tn { display: block; font-size: .78rem; color: var(--muted, #9a8478); line-height: 1.45; margin-top: 2px; }
 .outfit{margin:.2em 0 .6em;padding:.45em .7em;border-radius:10px;background:#fdf0f2;color:#7a3b46}
+.bag-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:.4em 0 .6em;cursor:pointer}.bag-strip img,.bag-strip .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f6e9ec;display:grid;place-items:center}

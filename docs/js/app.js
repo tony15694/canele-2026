@@ -771,6 +771,10 @@
       const od = (S.days || {})[d + 1]; if (od) walk(od.photo, `${date} OOTD`);
       LEVELS[d].forEach((L, i) => { const l = (S.levels || {})[`${d + 1}-${i + 1}`]; if (l) walk(l.data, `${date} ${L.title}`); });
     });
+    (S.sideMedia || []).forEach((m) => { // LINE 支線任務傳的照片／影片
+      const t = new Date(m.at), date = `${String(t.getMonth() + 1).padStart(2, '0')}/${String(t.getDate()).padStart(2, '0')}`;
+      out.push({ video: !!m.video, src: 'https://drive.google.com/file/d/' + m.id + '/view', thumb: m.video ? '' : 'https://drive.google.com/thumbnail?id=' + m.id + '&sz=w600', label: `${date} 支線任務${m.n}` });
+    });
     return out;
   }
   function mvpHtml() {
@@ -935,6 +939,10 @@
       <div class="card"><div class="row center small"><div><b>${DAYS.reduce((a, _, d) => a + doneCount(d), 0)}</b> / 35<br>碎片</div><div><b>${nIng}</b> / 8<br>材料</div><div><b>${nGift}</b> / 8<br>禮物</div><div><b>${nCode}</b> / 35<br>暗號</div></div></div>
       <div class="card"><h3>暗號收集</h3><div class="frag codes" style="flex-wrap:wrap;justify-content:center">${codes.map((c) => `<div class="${c ? 'got' : ''}">${c || '？'}</div>`).join('')}</div>
         <p class="muted small">暗號是打散發放的，集滿 35 個，最後一天再把它們拼成一句話。</p></div>`;
+    { const media = mediaList(), ph = media.filter((m) => !m.video), nv = media.length - ph.length;
+      html += `<div class="card"><h3>任務照片與動動</h3><p class="muted small">完成任務上傳的照片、影片都在這裡，也包含 LINE 群組的支線任務。</p>
+        ${ph.length ? `<div class="bag-strip" data-album="photo">${ph.slice(-6).reverse().map((m) => m.thumb ? `<img src="${esc(m.thumb)}" loading="lazy" referrerpolicy="no-referrer">` : '<div class="ph">📷</div>').join('')}</div>` : ''}
+        <div class="row center"><button class="btn small" data-album="photo">📸 照片（${ph.length}）</button><button class="btn small" data-album="video">🎬 動動（${nv}）</button></div></div>`; }
     DAYS.forEach((day, d) => {
       const n = LEVELS[d].length, c = doneCount(d), future = d > todayIndex();
       html += `<div class="card ${future ? 'muted' : ''}" style="${future ? 'opacity:.55' : ''}${got(d) ? ';cursor:pointer' : ''}" ${got(d) ? `data-gift="${d}"` : ''}>
@@ -948,6 +956,7 @@
     });
     $app.innerHTML = html; bindBack();
     $app.querySelectorAll('[data-gift]').forEach((c) => c.onclick = () => go({ name: 'gift', d: +c.dataset.gift }));
+    $app.querySelectorAll('[data-album]').forEach((b) => b.onclick = () => go({ name: 'album', kind: b.dataset.album }));
   }
   function renderCoupons() {
     const d = Math.max(todayIndex(), 0), today = helpsOn(d), usedToday = today.map((h) => h.coupon).filter(Boolean);

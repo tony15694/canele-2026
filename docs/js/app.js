@@ -686,7 +686,7 @@
   function tomorrowHtml(d) {
     const day = DAYS[d], nd = d + 1, nx = DAYS[nd];
     return `<h3>明日前情提要</h3><div class="npc"><div class="who">${C.canele({ hat: d >= 6 ? 'santa' : 'party2' })}</div><div class="bubble">${esc(day.teaser)}</div></div>`+`
-      ${day.plan ? `<div class="card"><h3>明日行程總覽 ${nx.date.slice(5).replace('-', '/')}</h3><ul>${day.plan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${day.plan ? `<div class="card"><h3>明日行程總覽 ${nx.date.slice(5).replace('-', '/')}</h3>${day.outfit ? `<p class="outfit">👗 明日穿搭：<b>${esc(day.outfit)}</b></p>` : ''}<ul>${day.plan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><h3>明日任務 · ${esc(nx.title)}</h3><div class="muted small">要找回的材料：${nx.ing}（${LEVELS[nd].length} 片碎片）</div>
         <ul><li>${esc(OT(nd))}：兩人一起入鏡拍穿搭${OOTD_ON(nd) ? '、互相親吻一次' : ''}</li>${LEVELS[nd].map((L, i) => `<li>第 ${i + 1} 關「${esc(L.title)}」${L.start ? `<span class="muted small">　預計 ${L.start} 開始</span>` : ''}</li>`).join('')}</ul>
         <div class="muted small">任務細節到時候才會揭曉喔。</div></div>`;

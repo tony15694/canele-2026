@@ -31,6 +31,7 @@
           break;
         case 'help': s.helps.push({ day: p.day, level: p.id, coupon: p.coupon || null, at: now }); break;
         case 'birthdaySeen': s.birthdaySeen = true; break;
+        case 'videoDone': s.videoDone = s.videoDone || now; break;
         case 'truth': s.truth.answers[p.qid] = Object.assign(s.truth.answers[p.qid] || {}, { [p.who || 'ariel']: p.text }); break;
         case 'addQuestion': s.truth.extra.push(p.text); break;
         case 'rating': s.rating = { score: p.score, msg: p.msg, at: now }; break;

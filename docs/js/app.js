@@ -750,6 +750,7 @@
       }
       nx.onclick = () => {
         if (k === 1) { mergePieces(() => { k++; draw(); }); return; }
+        if (k === 6) { try { API.call('videoDone').catch(() => { }); } catch (e) { } } // 看完影片 → LINE 群組發訊息
         k++; draw();
       };
     };

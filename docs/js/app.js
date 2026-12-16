@@ -12,6 +12,8 @@
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- 小工具 ----------
+  const OOTD_ON = (d) => d == null || d >= (window.OOTD_FROM_DAY || 0); // 第幾天開始用新名稱和親親
+  const OT = (d) => (OOTD_ON(d) && window.OOTD_TITLE) || '今日 OOTD';
   const lid = (d, i) => `${d + 1}-${i + 1}`;
   // 暗號打散發放：第 n 關拿到的是句子裡第 CODE_ORDER[n] 個字（固定順序，兩邊裝置一致）
   const CODE_ORDER = [28, 17, 9, 5, 27, 10, 24, 7, 22, 19, 25, 20, 33, 12, 3, 8, 23, 34, 14, 4, 31, 29, 21, 18, 13, 11, 15, 26, 2, 6, 30, 0, 16, 1, 32];
@@ -132,9 +134,9 @@
       html += `<div class="harvest-title first">✦ 今日任務 ✦</div>`;
       // OOTD
       if (ds.ootd !== 'ok') {
-        html += `<div class="lv" data-go="ootd"><div class="num">✿</div><div><div class="t">今日 OOTD ${ds.ootd === 'pending' ? '<span class="tag">師傅確認中</span>' : ds.ootd === 'back' ? '<span class="tag red">被退回</span>' : ''}</div><div class="s">兩個阿寶一起入鏡拍穿搭，開啟今天的第一關</div></div></div>`;
+        html += `<div class="lv" data-go="ootd"><div class="num">✿</div><div><div class="t">${esc(OT(d))} ${ds.ootd === 'pending' ? '<span class="tag">師傅確認中</span>' : ds.ootd === 'back' ? '<span class="tag red">被退回</span>' : ''}</div><div class="s">兩個阿寶一起入鏡拍穿搭，開啟今天的第一關</div></div></div>`;
       } else {
-        html += `<div class="lv done"><div class="num">✓</div><div><div class="t">今日 OOTD</div><div class="s">穿搭已回報</div></div></div>`;
+        html += `<div class="lv done"><div class="num">✓</div><div><div class="t">${esc(OT(d))}</div><div class="s">穿搭已回報</div></div></div>`;
       }
       LEVELS[d].forEach((L, i) => {
         const st = lvState(d, i).status, open = isOpen(d, i), done = st === 'done';
@@ -219,7 +221,7 @@
         <p class="small muted center">${DAYS.map((x) => x.ing).join('、')}</p>`)}`,
       `${sec('成長機制', `<ul><li>每完成 1 關，就得到當天材料的 1 片碎片和 1 個暗號。</li><li>當天碎片全部集滿，就能合成一份完整的材料。</li><li>8 種材料全部到齊，就能做出新的可麗露，拯救可麗露之國。</li></ul><button class="btn small ghost" data-link="bag">🎒 看我的收藏 ›</button>`, I.vanilla())}`,
       `${sec('任務關卡', `<p>任務從 12/18 到 12/25，<br>一共 8 天、35 關。</p><ul>
-        <li>每天第一件事是「今日 OOTD」：兩個阿寶一起入鏡拍穿搭，師傅確認後才會開啟當天第 1 關。</li>
+        <li>每天第一件事是「${esc(OT())}」：兩個阿寶一起入鏡拍穿搭、互相親吻一次，師傅確認後才會開啟當天第 1 關。</li>
         <li>完成一關，下一關就會自動打開。</li>
         
         <li>拍照、上傳的關卡要等師傅確認；被退回的話，照師傅的理由再試一次。</li></ul>`, C.tony())}`,
@@ -260,7 +262,7 @@
     if (ds.ootd === 'pending') {
       html += npc('師傅確認中…確認後，今天的第一份密令就會送到。');
     } else {
-      html += npc(`${esc(DAYS[d].ootdText || '早安，阿寶！出發前先回報今天的穿搭。兩個阿寶一起入鏡拍一張，上傳給可麗露師傅檢查。')}${window.OOTD_KISS ? '\n\n' + esc(window.OOTD_KISS) : ''}${ds.ootd === 'back' ? `\n\n師傅退回了這一份：${esc(ds.reason || '')}。再試一次吧！` : ''}`);
+      html += npc(`${esc(DAYS[d].ootdText || '早安，阿寶！出發前先回報今天的穿搭。兩個阿寶一起入鏡拍一張，上傳給可麗露師傅檢查。')}${window.OOTD_KISS && OOTD_ON(d) ? '\n\n' + esc(window.OOTD_KISS) : ''}${ds.ootd === 'back' ? `\n\n師傅退回了這一份：${esc(ds.reason || '')}。再試一次吧！` : ''}`);
       html += `<div class="card">${uploader('ootd', ['今天的穿搭照'])}<button class="btn" id="send" disabled>送出</button></div>`;
     }
     $app.innerHTML = html;
@@ -686,7 +688,7 @@
     return `<h3>明日前情提要</h3><div class="npc"><div class="who">${C.canele({ hat: d >= 6 ? 'santa' : 'party2' })}</div><div class="bubble">${esc(day.teaser)}</div></div>`+`
       ${day.plan ? `<div class="card"><h3>明日行程總覽 ${nx.date.slice(5).replace('-', '/')}</h3><ul>${day.plan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       <div class="card"><h3>明日任務 · ${esc(nx.title)}</h3><div class="muted small">要找回的材料：${nx.ing}（${LEVELS[nd].length} 片碎片）</div>
-        <ul><li>今日 OOTD：兩人一起入鏡拍穿搭</li>${LEVELS[nd].map((L, i) => `<li>第 ${i + 1} 關「${esc(L.title)}」${L.start ? `<span class="muted small">　預計 ${L.start} 開始</span>` : ''}</li>`).join('')}</ul>
+        <ul><li>${esc(OT(nd))}：兩人一起入鏡拍穿搭${OOTD_ON(nd) ? '、互相親吻一次' : ''}</li>${LEVELS[nd].map((L, i) => `<li>第 ${i + 1} 關「${esc(L.title)}」${L.start ? `<span class="muted small">　預計 ${L.start} 開始</span>` : ''}</li>`).join('')}</ul>
         <div class="muted small">任務細節到時候才會揭曉喔。</div></div>`;
   }
   function renderTomorrow(d) {

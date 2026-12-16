@@ -34,7 +34,7 @@
     if (tab === 'todo') {
       if (!pend.length) h += `<div class="card center muted">目前沒有要確認的東西。</div>`;
       pend.forEach((p) => {
-        if (p.kind === 'ootd') h += `<div class="card"><h3>${DAYS[p.d - 1].date.slice(5).replace('-', '/')} 今日 OOTD</h3>${showData({ f: [p.x.photo] })}
+        if (p.kind === 'ootd') h += `<div class="card"><h3>${DAYS[p.d - 1].date.slice(5).replace('-', '/')} ${esc((p.d - 1 >= (window.OOTD_FROM_DAY || 0) && window.OOTD_TITLE) || '今日 OOTD')}</h3>${showData({ f: [p.x.photo] })}
           <button class="btn green" data-ok-ootd="${p.d}">兩人都有入鏡，開啟第 1 關</button><button class="btn ghost" data-no-ootd="${p.d}">退回</button></div>`;
         else h += `<div class="card"><h3>${esc(title(p.id))}</h3>${p.x.data && Object.keys(p.x.data).length ? showData(p.x.data) : '<p class="muted">她按下了「找到了」。確認她真的找到禮物後再按通過。</p>'}
           <button class="btn green" data-ok="${p.id}">通過</button><button class="btn ghost" data-no="${p.id}">退回</button></div>`;

@@ -72,14 +72,16 @@
     }
     if (tab === 'side') {
       const L = S.side || [];
-      h += `<div class="card"><h3>LINE 支線任務</h3><p class="muted small">在 LINE 群組打「支線任務1」「支線任務2」…，官方帳號就會回覆這裡寫好的內容（回覆不吃免費額度）。只認師傅本人打的字，Ariel 打了不會有反應。<br>任務發出後就算「進行中」，這段時間群組裡傳的照片會自動存到雲端資料夾「可麗露之國 2026／支線任務」，也會記在試算表「紀錄」；做完在群組打「支線結束」或按下面的按鈕。<br>${S.lineMaster === false ? '⚠️ 還沒認師傅：請你在群組打一次「師傅報到」（要在 Ariel 加入前，或你自己打就好）。' : S.lineMaster ? '✅ 已認得師傅。' : ''}</p></div>`;
+      h += `<div class="card"><h3>LINE 支線任務</h3><p class="muted small">在 LINE 群組打「支線任務1」「支線任務2」…，官方帳號就會回覆這裡寫好的內容（回覆不吃免費額度）。只認師傅本人打的字，Ariel 打了不會有反應。<br>任務發出後就算「進行中」，這段時間群組裡傳的照片會自動存到雲端資料夾「可麗露之國 2026／支線任務」，也會記在試算表「紀錄」；做完在群組打「支線結束」或按下面的按鈕。<br>有填答案的支線：她在群組打的字只要「包含」任何一個答案就算答對，官方帳號會回「答對了」並自動結束（空格、全形半形、大小寫都不影響）。平常聊天不會被打擾；只有她用「答：…」開頭又答錯時，才會回「再找找看～」。<br>${S.lineMaster === false ? '⚠️ 還沒認師傅：請你在群組打一次「師傅報到」（要在 Ariel 加入前，或你自己打就好）。' : S.lineMaster ? '✅ 已認得師傅。' : ''}</p></div>`;
       L.forEach((q) => { h += `<div class="card"><h3>支線任務${q.n}</h3><textarea data-side="${q.n}" rows="4">${esc(q.text)}</textarea>
+        <label class="field">答案（可不填；多個答案用「、」或逗號隔開）</label><input type="text" data-side-ans="${q.n}" value="${esc(q.answers || '')}" placeholder="例如：廟、寺廟">
+        ${q.done ? `<p><b>🎉 已答對</b>：「${esc(q.doneBy || '')}」<span class="muted small">　${new Date(q.done).toLocaleString('zh-TW')}</span></p>` : ''}
         ${S.sideOpen === q.n ? '<p><b>🟢 進行中</b>：她在群組傳的照片會自動存到雲端「支線任務」資料夾。</p><button class="btn small" id="sideClose">結束這個支線（群組會收到「辛苦了」，用 1 則額度）</button>' : ''}
         ${(q.photos || []).length ? `<div class="thumbs">${q.photos.map((ph) => `<a href="https://drive.google.com/file/d/${ph.id}/view" target="_blank"><img src="https://drive.google.com/thumbnail?id=${ph.id}&sz=w300" style="width:30%;border-radius:8px;margin:2px"></a>`).join('')}</div><p class="muted small">收到 ${q.photos.length} 張照片</p>` : ''}
         <p class="muted small">${q.sent ? '已發出：' + new Date(q.sent).toLocaleString('zh-TW') + (q.how === 'push' ? '（用掉 1 則額度）' : '（回覆，免費）') : '還沒發出'}</p>
         <button class="btn small" data-side-save="${q.n}">存</button><button class="btn small ghost" data-side-push="${q.n}">現在直接發到群組（用 1 則額度）</button><button class="btn small ghost" data-side-del="${q.n}">刪除</button></div>`; });
       const next = L.reduce((m, q) => Math.max(m, q.n), 0) + 1;
-      h += `<div class="card"><h3>新增 支線任務${next}</h3><textarea id="sideNew" rows="4" placeholder="例如：找到一間賣烤地瓜的店，兩個阿寶分一顆，拍照上傳到群組！"></textarea><button class="btn" id="sideAdd">新增</button></div>`;
+      h += `<div class="card"><h3>新增 支線任務${next}</h3><textarea id="sideNew" rows="4" placeholder="例如：找到一間賣烤地瓜的店，兩個阿寶分一顆，拍照上傳到群組！"></textarea><label class="field">答案（可不填；多個答案用「、」或逗號隔開）</label><input type="text" id="sideNewAns" placeholder="例如：廟、寺廟"><button class="btn" id="sideAdd">新增</button></div>`;
       if (S.lineMaster) h += `<div class="card"><p class="muted small">換人當師傅：按下後在群組重新打「師傅報到」。</p><button class="btn small ghost" id="clearMaster">重設師傅</button></div>`;
     }
     if (tab === 'settings') {
@@ -111,8 +113,8 @@
       const q = b.dataset.save;
       await call('truth', { qid: q, who: 'tony', text: $.querySelector(`[data-tony="${q}"]`).value }); toast('存好了');
     });
-    const sa = document.getElementById('sideAdd'); if (sa) sa.onclick = async () => { const t = document.getElementById('sideNew').value.trim(); if (!t) return toast('先寫內容'); await call('setSide', { text: t }); toast('新增好了'); render(); };
-    $.querySelectorAll('[data-side-save]').forEach((b) => b.onclick = async () => { await call('setSide', { n: b.dataset.sideSave, text: $.querySelector(`[data-side="${b.dataset.sideSave}"]`).value.trim() }); toast('存好了'); render(); });
+    const sa = document.getElementById('sideAdd'); if (sa) sa.onclick = async () => { const t = document.getElementById('sideNew').value.trim(); if (!t) return toast('先寫內容'); await call('setSide', { text: t, answers: document.getElementById('sideNewAns').value.trim() }); toast('新增好了'); render(); };
+    $.querySelectorAll('[data-side-save]').forEach((b) => b.onclick = async () => { await call('setSide', { n: b.dataset.sideSave, text: $.querySelector(`[data-side="${b.dataset.sideSave}"]`).value.trim(), answers: $.querySelector(`[data-side-ans="${b.dataset.sideSave}"]`).value.trim() }); toast('存好了'); render(); });
     $.querySelectorAll('[data-side-del]').forEach((b) => b.onclick = () => confirmBox(`確定刪除支線任務${b.dataset.sideDel}？`, async () => { await call('delSide', { n: b.dataset.sideDel }); toast('刪掉了'); render(); }));
     $.querySelectorAll('[data-side-push]').forEach((b) => b.onclick = () => confirmBox(`現在就把支線任務${b.dataset.sidePush}發到群組嗎？會用掉 1 則免費額度。`, async () => { await call('pushSide', { n: b.dataset.sidePush }); toast('發出去了'); render(); }));
     const sx = document.getElementById('sideClose'); if (sx) sx.onclick = async () => { await call('closeSide'); toast('支線結束，已在群組說辛苦了'); render(); };

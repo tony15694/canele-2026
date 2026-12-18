@@ -55,6 +55,13 @@ label.field { display: block; margin: 12px 0 6px; font-weight: 700; }
 .tag { display: inline-block; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: #fff1d6; color: #a2721e; margin-left: 4px; }
 .tag.green { background: #e2f3e5; color: var(--green-d); }
 .tag.red { background: #fde2e2; color: var(--red-d); }
+.tag.blue { background: #e1efff; color: #2f6fb5; }
+.tag.grey { background: #eee; color: #888; }
+.nowcard { border: 3px solid var(--green); }
+.nowcard .nowline { font-size: 1.05rem; margin: 6px 0; }
+.nowcard .lv { padding: 8px 10px; margin: 6px 0; cursor: default; }
+.nowcard .lv .num { width: 30px; height: 30px; }
+.card.today { border: 3px solid #f2b8b8; }
 
 /* NPC 對話 */
 .npc { display: flex; gap: 10px; align-items: flex-end; margin: 10px 0; }

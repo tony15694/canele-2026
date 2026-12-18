@@ -10,6 +10,41 @@
   const title = (id) => { const [d, i] = id.split('-').map(Number); return `${DAYS[d - 1].date.slice(5).replace('-', '/')} 第 ${i} 關「${LEVELS[d - 1][i - 1].title}」`; };
 
   // 顯示上傳的檔案和文字
+  // ---------- 目前進度 ----------
+  const OT = (d) => esc((d >= (window.OOTD_FROM_DAY || 0) && window.OOTD_TITLE) || '今日 OOTD');
+  const lvDone = (d, i) => ((S.levels[`${d + 1}-${i + 1}`] || {}).status === 'done');
+  function lvState(d, i) { // done / pending / back / open / wait
+    const x = S.levels[`${d + 1}-${i + 1}`] || {};
+    if (x.status === 'done' || x.status === 'pending' || x.status === 'back') return x.status;
+    if ((S.days[d + 1] || {}).ootd !== 'ok') return 'wait';
+    if (i > 0 && !lvDone(d, i - 1)) return 'wait';
+    if (LEVELS[d][i].locked && !S.finalUnlocked) return 'lockedFinal';
+    return 'open';
+  }
+  const BADGE = { done: '<span class="tag green">✓ 完成</span>', pending: '<span class="tag">⏳ 等你確認</span>', back: '<span class="tag red">↩ 已退回，她要重做</span>',
+    open: '<span class="tag blue">▶ 進行中（她還在做）</span>', wait: '<span class="tag grey">還沒開啟</span>', lockedFinal: '<span class="tag grey">🔒 等你解鎖最終關</span>' };
+  function todayIdx() {
+    const t = new Date(), s = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    let k = DAYS.findIndex((x) => x.date === s);
+    if (k < 0) k = s < DAYS[0].date ? 0 : DAYS.length - 1;
+    return k;
+  }
+  function nowCard() {
+    const d = todayIdx(), day = DAYS[d], ds = S.days[d + 1] || {};
+    const total = LEVELS.reduce((n, l) => n + l.length, 0), done = Object.values(S.levels).filter((x) => x.status === 'done').length;
+    const todayDone = LEVELS[d].filter((_, i) => lvDone(d, i)).length;
+    let now;
+    if (ds.ootd !== 'ok') now = `${OT(d)}　${{ pending: BADGE.pending, back: BADGE.back }[ds.ootd] || '<span class="tag grey">她還沒上傳</span>'}`;
+    else {
+      const i = LEVELS[d].findIndex((_, j) => !lvDone(d, j));
+      now = i < 0 ? '今天的關卡全部完成 🎉' : `第 ${i + 1} 關「${esc(LEVELS[d][i].title)}」　${BADGE[lvState(d, i)]}`;
+    }
+    const rows = [`<div class="lv ${ds.ootd === 'ok' ? 'done' : ''}"><div class="num">${ds.ootd === 'ok' ? '✓' : '✿'}</div><div class="t">${OT(d)}</div><div style="margin-left:auto">${ds.ootd === 'ok' ? BADGE.done : { pending: BADGE.pending, back: BADGE.back }[ds.ootd] || '<span class="tag grey">還沒上傳</span>'}</div></div>`]
+      .concat(LEVELS[d].map((L, i) => `<div class="lv ${lvDone(d, i) ? 'done' : ''}"><div class="num">${lvDone(d, i) ? '✓' : i + 1}</div><div class="t">${esc(L.title)}</div><div style="margin-left:auto">${BADGE[lvState(d, i)]}</div></div>`));
+    return `<div class="card nowcard"><h3>📍 目前進度：${day.date.slice(5).replace('-', '/')}</h3>
+      <p class="nowline">現在在：<b>${now}</b></p>
+      <p class="muted small">今天 ${todayDone} / ${LEVELS[d].length} 關完成　·　全部 ${done} / ${total} 關</p>${rows.join('')}</div>`;
+  }
   function showData(data) {
     if (!data) return '';
     let h = '';
@@ -32,6 +67,7 @@
     const tabs = [['todo', `待確認${pend.length ? `（${pend.length}）` : ''}`], ['progress', '進度'], ['truth', '真心話'], ['coupons', '券夾'], ['side', '支線'], ['settings', '設定']];
     let h = `<div class="top"><div class="avatar">${ART.C.tony()}</div><div><div class="codename">師傅後台</div><h1>可麗露之國</h1></div></div>
       <div class="days">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('')}<button id="refresh">重新整理</button></div>`;
+    if (tab === 'todo' || tab === 'progress') h += nowCard();
     if (tab === 'todo') {
       if (!pend.length) h += `<div class="card center muted">目前沒有要確認的東西。</div>`;
       pend.forEach((p) => {
@@ -45,13 +81,13 @@
       h += `<div class="card ${S.finalUnlocked ? 'green' : 'red'}"><h3>12/25 最終關</h3>${S.finalUnlocked ? '<p>已解鎖。</p>' : '<p>兩人分開、各自回到家後再按。</p><button class="btn" id="final">解鎖最終關</button>'}</div>`;
       DAYS.forEach((day, d) => {
         const ds = S.days[d + 1] || {};
-        h += `<div class="card"><h3>${day.date.slice(5).replace('-', '/')} ${esc(day.title)}</h3>
-          <div class="lv ${ds.ootd === 'ok' ? 'done' : ''}"><div class="num">${ds.ootd === 'ok' ? '✓' : '✿'}</div><div><div class="t">OOTD</div><div class="s">${{ ok: '已開啟', pending: '待確認', back: '已退回' }[ds.ootd] || '還沒上傳'}</div></div>
+        h += `<div class="card ${d === todayIdx() ? 'today' : ''}"><h3>${day.date.slice(5).replace('-', '/')} ${esc(day.title)}${d === todayIdx() ? ' <span class="tag red">今天</span>' : ''}</h3>
+          <div class="lv ${ds.ootd === 'ok' ? 'done' : ''}"><div class="num">${ds.ootd === 'ok' ? '✓' : '✿'}</div><div><div class="t">OOTD</div><div class="s">${ds.ootd === 'ok' ? BADGE.done : { pending: BADGE.pending, back: BADGE.back }[ds.ootd] || '<span class="tag grey">還沒上傳</span>'}</div></div>
           ${ds.ootd !== 'ok' ? `<button class="btn small" data-ok-ootd="${d + 1}">直接開啟</button>` : ''}</div>`;
         LEVELS[d].forEach((L, i) => {
           const id = `${d + 1}-${i + 1}`, x = S.levels[id] || {};
           h += `<div class="lv ${x.status === 'done' ? 'done' : ''}"><div class="num">${x.status === 'done' ? '✓' : i + 1}</div><div style="flex:1"><div class="t">${esc(L.title)}　<span class="muted small">暗號「${SENT[LEVELS.slice(0, d).reduce((n, l) => n + l.length, 0) + i]}」</span></div>
-            <div class="s">${{ done: '完成', pending: '待確認', back: '已退回：' + esc(x.reason || '') }[x.status] || '還沒做'}</div>${x.data ? `<details><summary class="small">看她的回答</summary>${showData(x.data)}</details>` : ''}</div>
+            <div class="s">${BADGE[lvState(d, i)]}${x.status === 'back' && x.reason ? ' ' + esc(x.reason) : ''}</div>${x.data ? `<details><summary class="small">看她的回答</summary>${showData(x.data)}</details>` : ''}</div>
             ${x.status !== 'done' ? `<button class="btn small" data-ok="${id}">放行</button>` : ''}</div>`;
         });
         h += `</div>`;

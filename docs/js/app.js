@@ -1070,8 +1070,13 @@
   }
 
   // ---------- 預覽工具列（正式版不會出現）----------
+  // ---------- 回到最上面（每一頁都有，往下滑才出現）----------
+  { const tb = document.createElement('button'); tb.className = 'totop'; tb.setAttribute('aria-label', '回到最上面'); tb.textContent = '⬆';
+    tb.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(tb);
+    const upd = () => tb.classList.toggle('on', window.scrollY > 300); window.addEventListener('scroll', upd, { passive: true }); upd(); }
   function devbar() {
     if (!API.preview) return;
+    document.body.classList.add('has-devbar');
     let bar = document.querySelector('.devbar');
     if (!bar) { bar = document.createElement('div'); bar.className = 'devbar'; document.body.appendChild(bar); }
     bar.innerHTML = `<div class="in">預覽：<select id="dvDate">${['（今天）'].concat(DAYS.map((x) => x.date)).map((x) => `<option ${mem.fakeDate === x ? 'selected' : ''}>${x}</option>`).join('')}</select>

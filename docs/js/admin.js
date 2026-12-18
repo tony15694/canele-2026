@@ -157,6 +157,10 @@
     catch (e) { if (/密碼/.test(e.message)) localStorage.removeItem('canele-admin-key'); $.innerHTML = `<div class="card">連不上後台：${esc(e.message)}<button class="btn" onclick="location.reload()">再試一次</button></div>`; }
   }
   load();
+  { const tb = document.createElement('button'); tb.className = 'totop'; tb.setAttribute('aria-label', '回到最上面'); tb.textContent = '⬆';
+    tb.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(tb);
+    const upd = () => tb.classList.toggle('on', window.scrollY > 300); window.addEventListener('scroll', upd, { passive: true }); upd(); }
+  if (API.preview) document.body.classList.add('has-devbar');
   if (API.preview) { const bar = document.createElement('div'); bar.className = 'devbar'; bar.innerHTML = '<div class="in">預覽：這是師傅後台。<a href="index.html" style="color:#fff">← 回到 Ariel 的畫面</a></div>'; document.body.appendChild(bar); }
   if (!API.preview) setInterval(() => { if (!document.querySelector('.overlay') && tab === 'todo' && !document.activeElement.matches('input,textarea')) load(); }, 20000);
 })();

@@ -247,7 +247,7 @@
       const nx = document.getElementById('nx'), pv = document.getElementById('pv'), ok = document.getElementById('ok');
       if (nx) nx.onclick = () => to(k + 1);
       if (pv) pv.onclick = () => to(k - 1);
-      if (ok) ok.onclick = () => { mem.rulesSeen = true; saveMem(); go({ name: 'home' }); };
+      if (ok) ok.onclick = () => { if (first) { try { API.call('rulesOk').catch(() => { }); } catch (e) { } } mem.rulesSeen = true; saveMem(); go({ name: 'home' }); };
       $app.querySelectorAll('[data-j]').forEach((d) => d.onclick = () => to(+d.dataset.j));
       $app.querySelectorAll('[data-link]').forEach((b) => b.onclick = () => go({ name: b.dataset.link }));
       const sl = document.getElementById('sl'); let x0 = null;

@@ -165,6 +165,7 @@
       ? `<button class="btn small ghost" data-go="truth">真心話信箱</button>`
       : `<button class="btn small ghost" disabled style="opacity:.4" title="12/24 開啟">🔒 真心話信箱</button>`);
     if (todayStr() >= '2026-12-23' && S.birthdaySeen) extras.push(`<button class="btn small ghost" data-go="birthday">再聽一次生日歌</button>`);
+    if (todayStr() >= '2026-12-25' && mem.xmasSeen) extras.push(`<button class="btn small ghost" data-go="xmas">再聽一次聖誕歌</button>`);
     extras.push(`<button class="btn small ghost" data-go="rules">任務規則</button>`);
     extras.push(`<button class="btn small ghost" data-go="story">重看故事</button>`);
     extras.push(`<button class="btn small ghost" data-go="side">📜 支線任務${(S.sideList || []).length ? `（${(S.sideList || []).filter((q) => q.done).length}）` : ''}</button>`);
@@ -797,8 +798,8 @@
     let last = -1;
     (root || $app).querySelectorAll('.talk [data-say]').forEach((c) => c.onclick = () => {
       (root || $app).querySelectorAll('.say-bubble').forEach((x) => x.remove());
-      let k; do { k = Math.floor(Math.random() * SAY.length); } while (k === last && SAY.length > 1); last = k;
-      const t = document.createElement('div'); t.className = 'say-bubble'; t.textContent = SAY[k];
+      let k; if (!c.dataset.line) { do { k = Math.floor(Math.random() * SAY.length); } while (k === last && SAY.length > 1); last = k; }
+      const t = document.createElement('div'); t.className = 'say-bubble'; t.textContent = c.dataset.line || SAY[k];
       c.appendChild(t); c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle');
       setTimeout(() => t.remove(), 2200);
     });
@@ -1006,6 +1007,27 @@
       const p = a.play(); if (p && p.catch) p.catch(() => toast('音樂播放被瀏覽器擋住了，請把音量調大再按一次「開始」'));
     } catch (e) { }
   }
+  function playXmas() {
+    // We Wish You a Merry Christmas（公有領域旋律）
+    const N = { D4: 294, E4: 330, Fs4: 370, G4: 392, A4: 440, B4: 494, C5: 523 };
+    const song = [['D4', 1], ['G4', 1], ['G4', .5], ['A4', .5], ['G4', .5], ['Fs4', .5], ['E4', 1], ['E4', 1], ['E4', 1], ['A4', 1], ['A4', .5], ['B4', .5], ['A4', .5], ['G4', .5], ['Fs4', 1], ['D4', 1], ['D4', 1],
+      ['B4', 1], ['B4', .5], ['C5', .5], ['B4', .5], ['A4', .5], ['G4', 1], ['E4', 1], ['D4', .5], ['D4', .5], ['E4', 1], ['A4', 1], ['Fs4', 1], ['G4', 3]];
+    try {
+      if (!playXmas.src) playXmas.src = makeWav(song.map(([k, b]) => [N[k], b * .4]));
+      const a = new Audio(playXmas.src); playXmas.audio = a;
+      const p = a.play(); if (p && p.catch) p.catch(() => toast('音樂播放被瀏覽器擋住了，請把音量調大再按一次「開始」'));
+    } catch (e) { }
+  }
+  function xmasPopup() {
+    overlay(`<h1 class="center">${esc(window.XMAS_TITLE || 'Merry Xmas，Ariel！')}</h1><div class="talk"><div class="hero" data-say data-line="${esc(window.XMAS_HERO || 'Merry Xmas！Ariel')}">${C.canele({ hat: 'santa', mood: 'open' })}</div>
+      <div class="cast" id="cast">${CAST.map((k) => `<div data-say>${C[k]({ hat: 'santa' })}</div>`).join('')}</div></div><p class="center muted small">（點點看甜點們）</p><p class="center muted">🔊 請先把手機音量打開，會有額外驚喜喔！</p><button class="btn" id="go">開始</button><button class="btn ghost" id="x">關閉</button>`,
+      (el, close) => {
+        bindCastSay(el, window.XMAS_SAY);
+        const seen = () => { if (!mem.xmasSeen) { mem.xmasSeen = 1; saveMem(); } };
+        el.querySelector('#go').onclick = () => { el.querySelector('.card').classList.add('party'); playXmas(); seen(); };
+        el.querySelector('#x').onclick = () => { playXmas.audio && playXmas.audio.pause(); const first = !mem.xmasSeen; seen(); close(); if (first) render(); };
+      });
+  }
   function birthdayPopup() {
     overlay(`<h1 class="center">Happy Birthday，Ariel！</h1><div class="talk"><div class="hero" data-say>${C.canele({ hat: 'party2', mood: 'open' })}</div>
       <div class="cast" id="cast">${CAST.map((k) => `<div data-say>${C[k]({ hat: 'party' })}</div>`).join('')}</div></div><p class="center muted small">（點點看甜點們）</p><p class="center muted">🔊 請先把手機音量打開，會有額外驚喜喔！</p><button class="btn" id="go">開始</button><button class="btn ghost" id="x">關閉</button>`,
@@ -1041,9 +1063,10 @@
     if (!mem.storySeen && view.name !== 'story') view = { name: 'story' };
     else if (mem.storySeen && !mem.rulesSeen && !['rules', 'bag', 'coupons'].includes(view.name)) view = { name: 'rules' };
     const d = view.d ?? pickDay ?? Math.max(todayIndex(), 0);
-    ({ home: renderHome, story: renderStory, ootd: () => renderOotd(d), level: () => renderLevel(view.d, view.i), wrap: () => renderWrap(d), tomorrow: () => renderTomorrow(d), truth: renderTruth, album: renderAlbum, mvp: renderMvp, coupons: renderCoupons, bag: renderBag, trip: renderTrip, gift: () => renderGift(d), rules: renderRules, side: renderSide, birthday: () => { birthdayPopup(); view = { name: 'home' }; renderHome(); } }[view.name] || renderHome)();
+    ({ home: renderHome, story: renderStory, ootd: () => renderOotd(d), level: () => renderLevel(view.d, view.i), wrap: () => renderWrap(d), tomorrow: () => renderTomorrow(d), truth: renderTruth, album: renderAlbum, mvp: renderMvp, coupons: renderCoupons, bag: renderBag, trip: renderTrip, gift: () => renderGift(d), rules: renderRules, side: renderSide, birthday: () => { birthdayPopup(); view = { name: 'home' }; renderHome(); }, xmas: () => { xmasPopup(); view = { name: 'home' }; renderHome(); } }[view.name] || renderHome)();
     devbar();
     if (todayStr() >= '2026-12-23' && !S.birthdaySeen && !document.querySelector('.overlay') && mem.storySeen) birthdayPopup();
+    if (todayStr() >= '2026-12-25' && !mem.xmasSeen && !document.querySelector('.overlay') && mem.storySeen && mem.rulesSeen) xmasPopup();
   }
 
   // ---------- 預覽工具列（正式版不會出現）----------

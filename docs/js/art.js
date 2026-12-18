@@ -50,7 +50,7 @@
     <path d="M18 98 L26 54 Q60 44 94 54 L102 98 Q60 106 18 98 Z" fill="#e6b45f"/>
     <path d="M26 54 Q60 44 94 54 Q60 62 26 54 Z" fill="#f1cd83"/>
     <path d="M36 52 l4 -3 M56 49 l3 -3 M76 51 l4 -3" stroke="#d29a44" stroke-width="3" stroke-linecap="round"/>
-    ${face(60, 74, 1, o.mood)}${o.hat === 'party' ? partyHat(60, 50) : ''}`);
+    ${face(60, 74, 1, o.mood)}${o.hat === 'party' ? partyHat(60, 50) : ''}${o.hat === 'santa' ? santaHat(66, 54) : ''}`);
   C.brulee = (o = {}) => wrap(`
     <ellipse cx="60" cy="106" rx="42" ry="5" fill="#000" opacity=".08"/>
     <path d="M16 60 L24 100 Q60 110 96 100 L104 60 Z" fill="#fbf6ee"/>
@@ -58,14 +58,14 @@
     <ellipse cx="60" cy="60" rx="44" ry="12" fill="#fbf6ee"/>
     <ellipse cx="60" cy="59" rx="38" ry="9" fill="#d98d3a"/>
     <path d="M40 57 l8 3 M62 55 l10 2 M78 61 l-6 1" stroke="#b46a22" stroke-width="2.5" stroke-linecap="round"/>
-    ${face(60, 86, .95, o.mood)}${o.hat === 'party' ? partyHat(60, 50) : ''}`);
+    ${face(60, 86, .95, o.mood)}${o.hat === 'party' ? partyHat(60, 50) : ''}${o.hat === 'santa' ? santaHat(66, 54) : ''}`);
   C.montblanc = (o = {}) => wrap(`
     <ellipse cx="60" cy="110" rx="34" ry="5" fill="#000" opacity=".08"/>
     <path d="M28 96 L32 108 Q60 114 88 108 L92 96 Z" fill="#c98a5a"/>
     <path d="M26 98 Q22 64 60 26 Q98 64 94 98 Q60 104 26 98 Z" fill="#b98a68"/>
     <path d="M32 90 Q60 80 88 90 M34 78 Q60 66 86 78 M40 64 Q60 52 80 64 M48 50 Q60 40 72 50" stroke="#9b6e4e" stroke-width="4" fill="none" stroke-linecap="round"/>
     <circle cx="60" cy="24" r="8" fill="#fff"/><circle cx="62" cy="20" r="5" fill="#e3b04b"/>
-    ${face(60, 82, .95, o.mood)}${o.hat === 'party' ? partyHat(60, 22) : ''}`);
+    ${face(60, 82, .95, o.mood)}${o.hat === 'party' ? partyHat(60, 22) : ''}${o.hat === 'santa' ? santaHat(66, 26) : ''}`);
   C.lemontart = (o = {}) => wrap(`
     <ellipse cx="60" cy="104" rx="44" ry="5" fill="#000" opacity=".08"/>
     <path d="M14 66 L20 96 Q60 108 100 96 L106 66 Z" fill="#e7b56c"/>
@@ -73,13 +73,13 @@
     <ellipse cx="60" cy="64" rx="46" ry="12" fill="#e7b56c"/>
     <ellipse cx="60" cy="62" rx="40" ry="9" fill="#f9e27a"/>
     <path d="M50 52 Q58 40 70 50 Q60 56 50 52 Z" fill="#fff" opacity=".9"/>
-    ${face(60, 84, .95, o.mood)}${o.hat === 'party' ? partyHat(60, 48) : ''}`);
+    ${face(60, 84, .95, o.mood)}${o.hat === 'party' ? partyHat(60, 48) : ''}${o.hat === 'santa' ? santaHat(66, 52) : ''}`);
   C.madeleine = (o = {}) => wrap(`
     <ellipse cx="60" cy="106" rx="40" ry="5" fill="#000" opacity=".08"/>
     <path d="M60 22 Q104 30 104 78 Q100 100 60 102 Q20 100 16 78 Q16 30 60 22 Z" fill="#eebd6c"/>
     <path d="M60 28 L60 98 M60 28 L36 96 M60 28 L84 96 M60 28 L22 82 M60 28 L98 82" stroke="#d9a24d" stroke-width="3" opacity=".7"/>
     <ellipse cx="60" cy="70" rx="26" ry="18" fill="#eebd6c"/>
-    ${face(60, 68, 1, o.mood)}${o.hat === 'party' ? partyHat(60, 24) : ''}`);
+    ${face(60, 68, 1, o.mood)}${o.hat === 'party' ? partyHat(60, 24) : ''}${o.hat === 'santa' ? santaHat(66, 28) : ''}`);
   C.souffle = (o = {}) => wrap(`
     <ellipse cx="60" cy="110" rx="36" ry="5" fill="#000" opacity=".08"/>
     <path d="M24 60 L28 106 Q60 114 92 106 L96 60 Z" fill="#fff" stroke="#efe7dc" stroke-width="2"/>
@@ -87,7 +87,7 @@
     <path d="M20 62 Q16 28 60 20 Q104 28 100 62 Q60 72 20 62 Z" fill="#f6d79a"/>
     <path d="M30 40 Q60 30 90 40" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
     <circle cx="44" cy="30" r="2" fill="#fff"/><circle cx="76" cy="34" r="2" fill="#fff"/><circle cx="60" cy="26" r="2" fill="#fff"/>
-    ${face(60, 48, 1, o.mood)}${o.hat === 'party' ? partyHat(60, 22) : ''}`);
+    ${face(60, 48, 1, o.mood)}${o.hat === 'party' ? partyHat(60, 22) : ''}${o.hat === 'santa' ? santaHat(66, 26) : ''}`);
   // 螞蟻軍團
   C.ant = () => wrap(`
     <ellipse cx="60" cy="108" rx="40" ry="5" fill="#000" opacity=".08"/>

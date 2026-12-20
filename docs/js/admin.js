@@ -29,21 +29,46 @@
     if (k < 0) k = s < DAYS[0].date ? 0 : DAYS.length - 1;
     return k;
   }
+  function stepText(s, d, i) {
+    const L = s.label ? esc(s.label) : '';
+    switch (s.type) {
+      case 'text': return '填寫：' + L;
+      case 'photo': return `上傳照片／影片 ${s.count || 1} 個：${esc((s.labels || []).join('、'))}`;
+      case 'code': return `輸入${L}${s.timer ? `（${s.timer} 分鐘內）` : ''}　答案：<b>${esc((S.codes || {})[`${d + 1}-${i + 1}`] || '（後台設定）')}</b>`;
+      case 'found': return `按「${esc(s.button || '找到了')}」${s.notBefore ? `（${s.notBefore} 後才能按）` : ''}`;
+      case 'choice': return `選擇題：${L}　答案：<b>${esc((s.options || [])[s.answer] || '')}</b>`;
+      case 'riddle': return `猜謎：${L}　答案：<b>${esc((s.answers || []).join(' / '))}</b>`;
+      case 'guess': return `終極密碼 ${s.min}～${s.max}　答案：<b>${s.answer}</b>`;
+      case 'rating': return '評分：' + L;
+      case 'order': return '排序：' + L;
+      case 'timer': return `${s.minutes} 分鐘計時：按「${esc(s.start || '開始')}」，完成後按「${esc(s.done || '完成')}」`;
+      default: return L || ({ wishes: '朋友祝福截圖（2 位或 5 位）', wish: '寫下生日願望', truth: '真心話題目', jigsaw: '拼暗號句子', ticket: '輸入號碼牌＋拍戰利品', birthday: '生日彩蛋' }[s.type] || s.type);
+    }
+  }
+  function lvBody(d, i) {
+    const L = LEVELS[d][i];
+    return `<div class="lvbody">
+      <p class="small muted">📍 ${esc(L.place || '')}${L.start ? '　🕐 預計 ' + L.start : ''}${L.confirm ? '　👉 要你審核' : ''}</p>
+      ${L.intro ? `<p class="pre">${esc(L.intro)}</p>` : ''}
+      <p class="small"><b>她要做：</b></p><ul class="small">${(L.steps || []).map((s) => `<li>${stepText(s, d, i)}</li>`).join('')}</ul>
+      ${L.hint ? `<p class="small">💡 求救提示：${esc(L.hint)}</p>` : ''}
+      ${L.after ? `<p class="small muted">過關後顯示：${esc(L.after)}</p>` : ''}</div>`;
+  }
   function nowCard() {
     const d = todayIdx(), day = DAYS[d], ds = S.days[d + 1] || {};
     const total = LEVELS.reduce((n, l) => n + l.length, 0), done = Object.values(S.levels).filter((x) => x.status === 'done').length;
     const todayDone = LEVELS[d].filter((_, i) => lvDone(d, i)).length;
-    let now;
+    let now; const cur = ds.ootd === 'ok' ? LEVELS[d].findIndex((_, j) => !lvDone(d, j)) : -1;
     if (ds.ootd !== 'ok') now = `${OT(d)}　${{ pending: BADGE.pending, back: BADGE.back }[ds.ootd] || '<span class="tag grey">她還沒上傳</span>'}`;
     else {
       const i = LEVELS[d].findIndex((_, j) => !lvDone(d, j));
       now = i < 0 ? '今天的關卡全部完成 🎉' : `第 ${i + 1} 關「${esc(LEVELS[d][i].title)}」　${BADGE[lvState(d, i)]}`;
     }
     const rows = [`<div class="lv ${ds.ootd === 'ok' ? 'done' : ''}"><div class="num">${ds.ootd === 'ok' ? '✓' : '✿'}</div><div class="t">${OT(d)}</div><div style="margin-left:auto">${ds.ootd === 'ok' ? BADGE.done : { pending: BADGE.pending, back: BADGE.back }[ds.ootd] || '<span class="tag grey">還沒上傳</span>'}</div></div>`]
-      .concat(LEVELS[d].map((L, i) => `<div class="lv ${lvDone(d, i) ? 'done' : ''}"><div class="num">${lvDone(d, i) ? '✓' : i + 1}</div><div class="t">${esc(L.title)}</div><div style="margin-left:auto">${BADGE[lvState(d, i)]}</div></div>`));
+      .concat(LEVELS[d].map((L, i) => `<details class="lvd" ${i === cur ? 'open' : ''}><summary><div class="lv ${lvDone(d, i) ? 'done' : ''}"><div class="num">${lvDone(d, i) ? '✓' : i + 1}</div><div class="t">${esc(L.title)}</div><div style="margin-left:auto">${BADGE[lvState(d, i)]} <span class="muted small">▾</span></div></div></summary>${lvBody(d, i)}</details>`));
     return `<div class="card nowcard"><h3>📍 目前進度：${day.date.slice(5).replace('-', '/')}</h3>
       <p class="nowline">現在在：<b>${now}</b></p>
-      <p class="muted small">今天 ${todayDone} / ${LEVELS[d].length} 關完成　·　全部 ${done} / ${total} 關</p>${rows.join('')}</div>`;
+      <p class="muted small">👇 點任一關可以看任務內容　·　今天 ${todayDone} / ${LEVELS[d].length} 關完成　·　全部 ${done} / ${total} 關</p>${rows.join('')}</div>`;
   }
   function showData(data) {
     if (!data) return '';
@@ -87,7 +112,7 @@
         LEVELS[d].forEach((L, i) => {
           const id = `${d + 1}-${i + 1}`, x = S.levels[id] || {};
           h += `<div class="lv ${x.status === 'done' ? 'done' : ''}"><div class="num">${x.status === 'done' ? '✓' : i + 1}</div><div style="flex:1"><div class="t">${esc(L.title)}　<span class="muted small">暗號「${SENT[LEVELS.slice(0, d).reduce((n, l) => n + l.length, 0) + i]}」</span></div>
-            <div class="s">${BADGE[lvState(d, i)]}${x.status === 'back' && x.reason ? ' ' + esc(x.reason) : ''}</div>${x.data ? `<details><summary class="small">看她的回答</summary>${showData(x.data)}</details>` : ''}</div>
+            <div class="s">${BADGE[lvState(d, i)]}${x.status === 'back' && x.reason ? ' ' + esc(x.reason) : ''}</div><details><summary class="small">看任務內容</summary>${lvBody(d, i)}</details>${x.data ? `<details><summary class="small">看她的回答</summary>${showData(x.data)}</details>` : ''}</div>
             ${x.status !== 'done' ? `<button class="btn small" data-ok="${id}">放行</button>` : ''}</div>`;
         });
         h += `</div>`;

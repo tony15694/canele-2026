@@ -61,6 +61,11 @@ label.field { display: block; margin: 12px 0 6px; font-weight: 700; }
 .nowcard .nowline { font-size: 1.05rem; margin: 6px 0; }
 .nowcard .lv { padding: 8px 10px; margin: 6px 0; cursor: default; }
 .nowcard .lv .num { width: 30px; height: 30px; }
+.lvd > summary { list-style: none; cursor: pointer; }
+.lvd > summary::-webkit-details-marker { display: none; }
+.lvd[open] > summary .lv { border-color: var(--green); }
+.lvbody { padding: 4px 12px 10px; background: #fffaf4; border-radius: 12px; margin: -2px 0 8px; }
+.lvbody ul { margin: 4px 0; padding-left: 20px; }
 .card.today { border: 3px solid #f2b8b8; }
 
 /* NPC 對話 */

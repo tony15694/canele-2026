@@ -89,5 +89,15 @@
     return { name: file.name, type: file.type, data };
   }
 
-  window.API = { call: (a, p) => (CFG.API_URL ? remote : local).call(a, p), readFile, preview: !CFG.API_URL };
+  // 一次上傳一個檔案（影片很大，分開送比較不會失敗）。後台還沒支援時回傳 null，改成整關一起送
+  async function upload(id, day, n, file) {
+    if (!CFG.API_URL) return file;
+    const body = JSON.stringify({ action: 'upload', key: localStorage.getItem('canele-key') || CFG.KEY || '', id, day, n, file });
+    const r = await fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+    const j = await r.json();
+    if (j.error === '沒有這個動作') return null;
+    if (j.error || !j.file) throw new Error(j.error || 'upload failed');
+    return j.file;
+  }
+  window.API = { call: (a, p) => (CFG.API_URL ? remote : local).call(a, p), readFile, upload, preview: !CFG.API_URL };
 })();

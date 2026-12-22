@@ -8,7 +8,8 @@
   let view = { name: 'home' };  // 目前畫面
   let pickDay = null;           // 使用者選的天（預覽可切換）
   const mem = JSON.parse(localStorage.getItem('canele-local') || '{}'); // 本機小記憶：看過故事、計時開始時間、草稿
-  const saveMem = () => localStorage.setItem('canele-local', JSON.stringify(mem));
+  // 照片／影片的內容很大，不存進手機的本機記憶（超過容量會讓送出卡住），只留在這次開著的頁面裡
+  const saveMem = () => { try { localStorage.setItem('canele-local', JSON.stringify(mem, (k, v) => (k === 'data' && typeof v === 'string' && v.length > 2000 && v.indexOf('data:') === 0) ? undefined : v)); } catch (e) { } };
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- 小工具 ----------
@@ -286,6 +287,9 @@
       const box = document.getElementById(`up-${key}-${k}`); if (!box) continue;
       box.querySelector('input').onchange = async (e) => {
         const f = e.target.files[0]; if (!f) return;
+        if (f.type.startsWith('video') && f.size > (window.VIDEO_MAX_MB || 25) * 1048576) {
+          e.target.value = ''; toast(`這段影片 ${Math.round(f.size / 1048576)} MB，太大了傳不上去。請錄短一點（10 秒左右）再選一次 🎬`, 4500); return;
+        }
         box.querySelector('span').textContent = '處理中…';
         files[k] = await API.readFile(f);
         box.classList.add('filled');
@@ -380,22 +384,50 @@
   function runSteps(d, i) {
     const L = LEVELS[d][i], id = lid(d, i);
     const draft = (mem.draft = mem.draft || {})[id] = mem.draft[id] || { step: 0, data: {} };
+    // 重新打開頁面時，照片／影片內容沒有存在手機裡：回到第一個缺檔案的上傳步驟重傳
+    const lostFile = (v) => Array.isArray(v) && v.some((f) => f && typeof f === 'object' && f.type && !f.data && !f.id && !f.url);
+    const lost = Object.keys(draft.data).filter((k) => lostFile(draft.data[k]));
+    if (lost.length) {
+      const up = L.steps.findIndex((s, k) => k < draft.step && ['photo', 'wishes'].includes(s.type) && (draft.data['files' + k] === undefined || lost.includes('files' + k)));
+      lost.forEach((k) => delete draft.data[k]);
+      draft.step = up >= 0 ? up : 0; saveMem();
+    }
     const box = document.getElementById('steps');
+    const send = async () => {
+      const msg = (x) => box.innerHTML = `<p class="center muted">${x}<br><span class="small">照片和影片比較大，請保持畫面開著，不要切走</span></p>`;
+      msg('送出中…');
+      try {
+        // 先一個一個上傳照片／影片，換成雲端檔案；後台不支援就整關一起送
+        const todo = []; Object.values(draft.data).forEach((v) => Array.isArray(v) && v.forEach((f, j) => f && typeof f.data === 'string' && f.data.indexOf('data:') === 0 && todo.push([v, j])));
+        for (let n = 0; n < todo.length; n++) {
+          msg(`上傳中…（${n + 1} / ${todo.length}）`);
+          const [arr, j] = todo[n], ref = await API.upload(id, d + 1, n + 1, arr[j]);
+          if (!ref) break;
+          arr[j] = ref; saveMem();
+        }
+        msg('送出中…');
+        await call('submit', { id, day: d + 1, confirm: !!L.confirm, data: draft.data });
+      }
+      catch (e) {
+        box.innerHTML = `<div class="card center"><p>上傳沒有成功 😢</p><p class="muted small">可能是網路不穩，或影片太大。可以再試一次；影片太大的話，按「重新選檔案」，錄短一點（10 秒左右）再上傳。</p>
+          <button class="btn" id="retry">再試一次</button><button class="btn ghost" id="redo">重新選檔案</button></div>`;
+        box.querySelector('#retry').onclick = send;
+        box.querySelector('#redo').onclick = () => { const k = L.steps.map((s) => s.type).lastIndexOf('photo'); if (k >= 0) { delete draft.data['files' + k]; draft.step = k; } else { draft.step = 0; draft.data = {}; } saveMem(); draw(); };
+        return;
+      }
+      delete mem.draft[id]; saveMem();
+      if (!L.confirm) celebrate(d, i); else render();
+    };
     const next = async (data) => {
       Object.assign(draft.data, data || {});
       draft.step++; saveMem();
-      if (draft.step >= L.steps.length) {
-        box.innerHTML = '<p class="center muted">送出中…</p>';
-        await call('submit', { id, day: d + 1, confirm: !!L.confirm, data: draft.data });
-        delete mem.draft[id]; saveMem();
-        if (!L.confirm) celebrate(d, i); else render();
-      } else draw();
+      if (draft.step >= L.steps.length) send(); else draw();
     };
     const draw = () => {
       const step = L.steps[draft.step];
       const multi = L.steps.length > 1 ? `<div class="muted small">步驟 ${draft.step + 1} / ${L.steps.length}</div>` : '';
       box.innerHTML = `<div class="card">${multi}<div id="sb"></div></div>`;
-      STEP[step.type](document.getElementById('sb'), step, next, { d, i, id, L });
+      STEP[step.type](document.getElementById('sb'), step, next, { d, i, id, L, k: draft.step });
     };
     draw();
   }
@@ -425,7 +457,7 @@
     el.innerHTML = `${uploader(ctx.id + 's', s.labels, s.video)}<button class="btn" id="ok" disabled>送出</button>`;
     const ok = el.querySelector('#ok');
     const files = bindUploader(ctx.id + 's', s.count, () => ok.disabled = !files.every(Boolean));
-    ok.onclick = () => { ok.disabled = true; ok.textContent = '上傳中…'; next({ ['files' + Math.random().toString(36).slice(2, 6)]: files }); };
+    ok.onclick = () => { ok.disabled = true; ok.textContent = '上傳中…'; next({ ['files' + ctx.k]: files }); };
   };
   STEP.wishes = (el, s, next, ctx) => {
     const modes = { a: { t: 'A. 主動跟 2 位朋友說「請祝我生日快樂」', n: 2, lab: '朋友' }, b: { t: 'B. 收集 5 位朋友祝妳生日快樂的訊息', n: 5, lab: '朋友' } };
@@ -439,7 +471,7 @@
       const ok = el.querySelector('#ok');
       const files = bindUploader(ctx.id + k, m.n, () => ok.disabled = !files.every(Boolean));
       el.querySelector('#sw').onclick = pick;
-      ok.onclick = () => { ok.disabled = true; ok.textContent = '上傳中…'; next({ wishMode: k, ['files' + Math.random().toString(36).slice(2, 6)]: files }); };
+      ok.onclick = () => { ok.disabled = true; ok.textContent = '上傳中…'; next({ wishMode: k, ['files' + ctx.k]: files }); };
     };
     pick();
   };

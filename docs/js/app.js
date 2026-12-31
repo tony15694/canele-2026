@@ -161,6 +161,7 @@
     extras.push(`<button class="btn small ghost" data-go="bag">🎒 我的收藏</button>`);
     extras.push(`<button class="btn small ghost" data-go="trip">🗺️ 行程查詢</button>`);
     if (dayDone(7)) extras.push(`<button class="btn small ghost" data-go="mvp">🏆 MVP 結算</button>`);
+    if (S.video && S.finalUnlocked) extras.push(`<button class="btn small ghost" data-go="video">🎬 四週年影片</button>`);
     extras.push(`<button class="btn small ghost" data-go="coupons">我的求救券</button>`);
     extras.push(isDone(6, 2) || lvState(6, 2).status || isOpen(6, 2)
       ? `<button class="btn small ghost" data-go="truth">真心話信箱</button>`
@@ -994,6 +995,15 @@
     $app.querySelectorAll('[data-album]').forEach((b) => b.onclick = () => go({ name: 'album', kind: b.dataset.album }));
   }
   // ---------- 支線任務（LINE 群組發的）----------
+  // ---------- 四週年影片（最終關解鎖後隨時可以重看）----------
+  function renderVideo() {
+    const v = S.video || '', m = v.match(/\/d\/([\w-]+)/), day = DAYS[7];
+    $app.innerHTML = `<button class="btn small ghost" data-back>← 回到地圖</button><h2>🎬 四週年影片</h2>
+      <div class="card center"><div class="hero" style="width:120px;height:120px">${G.video()}</div><h3>${esc(day.gift || '四週年影片')}</h3>
+      ${m ? `<div class="vidbox"><iframe src="https://drive.google.com/file/d/${m[1]}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div>` : ''}
+      ${v ? `<a class="btn" href="${esc(v)}" target="_blank" rel="noopener">▶ 用 Google 雲端開啟（畫面比較大）</a>` : '<p class="muted">（影片準備中）</p>'}</div>`;
+    bindBack();
+  }
   function renderSide() {
     const L = S.sideList || [], done = L.filter((q) => q.done).length;
     const md = (t) => { const x = new Date(t); return `${String(x.getMonth() + 1).padStart(2, '0')}/${String(x.getDate()).padStart(2, '0')}`; };
@@ -1095,7 +1105,7 @@
     if (!mem.storySeen && view.name !== 'story') view = { name: 'story' };
     else if (mem.storySeen && !mem.rulesSeen && !['rules', 'bag', 'coupons'].includes(view.name)) view = { name: 'rules' };
     const d = view.d ?? pickDay ?? Math.max(todayIndex(), 0);
-    ({ home: renderHome, story: renderStory, ootd: () => renderOotd(d), level: () => renderLevel(view.d, view.i), wrap: () => renderWrap(d), tomorrow: () => renderTomorrow(d), truth: renderTruth, album: renderAlbum, mvp: renderMvp, coupons: renderCoupons, bag: renderBag, trip: renderTrip, gift: () => renderGift(d), rules: renderRules, side: renderSide, birthday: () => { birthdayPopup(); view = { name: 'home' }; renderHome(); }, xmas: () => { xmasPopup(); view = { name: 'home' }; renderHome(); } }[view.name] || renderHome)();
+    ({ home: renderHome, story: renderStory, ootd: () => renderOotd(d), level: () => renderLevel(view.d, view.i), wrap: () => renderWrap(d), tomorrow: () => renderTomorrow(d), truth: renderTruth, album: renderAlbum, mvp: renderMvp, coupons: renderCoupons, bag: renderBag, trip: renderTrip, gift: () => renderGift(d), rules: renderRules, side: renderSide, video: renderVideo, birthday: () => { birthdayPopup(); view = { name: 'home' }; renderHome(); }, xmas: () => { xmasPopup(); view = { name: 'home' }; renderHome(); } }[view.name] || renderHome)();
     devbar();
     if (todayStr() >= '2026-12-23' && !S.birthdaySeen && !document.querySelector('.overlay') && mem.storySeen) birthdayPopup();
     if (todayStr() >= '2026-12-25' && !mem.xmasSeen && !document.querySelector('.overlay') && mem.storySeen && mem.rulesSeen) xmasPopup();
